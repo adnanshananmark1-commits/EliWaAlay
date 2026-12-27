@@ -74,6 +74,9 @@ class HomeFragment : Fragment() {
         binding.rankBadgePill.setOnClickListener {
             RankDialogs.showAllRanks(requireContext())
         }
+        binding.cardSypRate.setOnClickListener {
+            Dialogs.showExchangeRates(requireContext()) { refresh() }
+        }
 
         refresh()
     }
@@ -231,6 +234,22 @@ class HomeFragment : Fragment() {
         val threeHourSlot = (System.currentTimeMillis() / (3L * 60L * 60L * 1000L)).toInt()
         val idx = ((threeHourSlot % DAILY_QUOTES_AR.size) + DAILY_QUOTES_AR.size) % DAILY_QUOTES_AR.size
         b.tvDailyQuote.text = "«${DAILY_QUOTES_AR[idx]}»"
+
+        // SYP / USD live market rate card (ONLY when salary is set in Syrian Pound)
+        val isSyp = store.salaryCurrency == Currency.SYP
+        b.cardSypRate.isVisible = isSyp
+        if (isSyp) {
+            val sypFormatted = MoneyFormatter.formatWhole(store.rateUsdToSyp, Currency.SYP)
+                .replace("\u2066", "").replace("\u2069", "")
+            b.tvSypRateValue.text = "1$ = $sypFormatted"
+            val ts = store.lastRatesUpdateTs
+            b.tvSypRateSub.text = if (ts > 0L) {
+                val timeStr = SimpleDateFormat("HH:mm", Locale.US).format(java.util.Date(ts))
+                getString(R.string.home_syp_rate_sub_updated, timeStr)
+            } else {
+                getString(R.string.home_syp_rate_sub_default)
+            }
+        }
 
         com.eliwaalay.app.widget.ExpenseWidgetProvider.updateAll(ctx)
     }
