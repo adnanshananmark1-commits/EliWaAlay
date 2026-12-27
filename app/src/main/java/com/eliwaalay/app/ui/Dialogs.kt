@@ -233,7 +233,7 @@ object Dialogs {
         // Step 1: Salary + Currency (USD, EUR, SYP, LBP)
         val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup, 0.92)
-        dialog.setCancelable(false)
+        dialog.setCancelable(salaryOnly)
 
         b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 1, totalSteps)
         b.tvWizardQuestion.setText(R.string.wizard_q_salary)
@@ -248,16 +248,15 @@ object Dialogs {
             currencyIdFor(store.salaryCurrency, R.id.btnWizUsd, R.id.btnWizEur, R.id.btnWizSyp, R.id.btnWizLbp)
         )
         b.toggleWizardCycle.isVisible = false
-        b.btnWizardSkip.isVisible = true
+        b.btnWizardSkip.isVisible = false
         b.btnWizardNext.setText(R.string.onboarding_next)
 
-        b.btnWizardSkip.setOnClickListener {
-            store.setupCompleted = true
-            dialog.dismiss()
-            onDone()
-        }
         b.btnWizardNext.setOnClickListener {
             val salary = AmountInputHelper.parse(b.etWizardAmount.text?.toString()) ?: 0.0
+            if (salary <= 0.0) {
+                Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             chosenCurrency = currencyFromId(
                 b.toggleWizardCurrency.checkedButtonId,
                 R.id.btnWizUsd, R.id.btnWizEur, R.id.btnWizSyp, R.id.btnWizLbp
