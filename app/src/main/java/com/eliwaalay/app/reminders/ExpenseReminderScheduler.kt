@@ -122,12 +122,13 @@ object ExpenseReminderScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val body = pickRandomReminderBody(context)
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_dinar)
             .setColor(0xFF009562.toInt())
             .setContentTitle(context.getString(R.string.notif_title))
-            .setContentText(context.getString(R.string.notif_body))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_body)))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(contentPi)
@@ -136,4 +137,54 @@ object ExpenseReminderScheduler {
 
         NotificationManagerCompat.from(context).notify(REQ_CODE, notif)
     }
+
+    private fun pickRandomReminderBody(context: Context): String {
+        val locales = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+        val lang = if (!locales.isEmpty) locales.get(0)?.language else java.util.Locale.getDefault().language
+        val isAr = (lang ?: "ar").startsWith("ar")
+        val pool = if (isAr) REMINDER_MESSAGES_AR else REMINDER_MESSAGES_EN
+
+        val prefs = context.getSharedPreferences("eliwaalay_store", Context.MODE_PRIVATE)
+        val lastIdx = prefs.getInt("last_notif_idx", -1)
+        val candidates = pool.indices.filter { it != lastIdx }
+        val chosenIdx = candidates.random()
+        prefs.edit().putInt("last_notif_idx", chosenIdx).apply()
+        return pool[chosenIdx]
+    }
+
+    private val REMINDER_MESSAGES_AR = listOf(
+        "شو دفعت اليوم؟ خبرني قبل ما تنسى",
+        "وين طاروا المصاري اليوم؟ سجّلهم بـ Dinar",
+        "المحفظة بتسلّم عليك وبتسألك شو صرفت اليوم",
+        "دقيقة وحدة بتنقذك من صدمة آخر الشهر… شو دفعت اليوم؟",
+        "قبل ما تسكّر يومك: قهوة؟ مواصلات؟ شو طلع معك اليوم؟",
+        "يسعد مساك، لا تنسى تسجّل مصاريف اليوم",
+        "خلّي حساباتك مرتّبة، شو دفعت اليوم؟",
+        "خطوة صغيرة اليوم بتريّحك آخر الشهر — سجّل مصروفك",
+        "صار وقت نحدّث ميزانية اليوم على Dinar",
+        "تذكير لطيف: سجّل مصاريفك قبل ما يضيع الرقم",
+        "اللي ما بيتسجّل… بيختفي! شو صرفت اليوم؟",
+        "خلينا نراقب الراتب سوا قبل ما يزعل منّا",
+        "شو صار بالحد اليومي؟ فوت وشوف أديش بقي معك",
+        "بتعرف إنك صرت أقرب للادّخار بس لأنك بتسجّل يومياً؟",
+        "حساب اليوم على Dinar بياخد أقل من 10 ثوانٍ"
+    )
+
+    private val REMINDER_MESSAGES_EN = listOf(
+        "What did you spend today? Log it before you forget",
+        "Where did today's cash go? Record it in Dinar",
+        "Your wallet says hi — what did you spend today?",
+        "One minute saves you from end-of-month surprises!",
+        "Before wrapping up: coffee, transit, anything else today?",
+        "Good evening! Don't forget to log today's expenses",
+        "Keep your numbers neat — what did you spend today?",
+        "Small step today, stress-free end of month",
+        "Time to update today's budget in Dinar",
+        "Friendly reminder: log today's spending before it slips away",
+        "What doesn't get tracked disappears — log it now!",
+        "Let's keep an eye on the salary before it gets mad",
+        "How's your daily limit looking? Tap to check",
+        "Logging daily puts you one step closer to saving",
+        "Updating today in Dinar takes less than 10 seconds"
+    )
 }
