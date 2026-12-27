@@ -194,6 +194,16 @@ class SettingsFragment : Fragment() {
             }
         }
 
+        binding.btnWhatsApp.setOnClickListener {
+            runCatching {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    Uri.parse("https://wa.me/96178937500")
+                )
+                startActivity(intent)
+            }
+        }
+
         refresh()
     }
 
@@ -309,6 +319,6 @@ class SettingsFragment : Fragment() {
 
     companion object {
         private const val SHARE_DOWNLOAD_URL =
-            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.3.5.apk"
+            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.3.6.apk"
     }
 }
