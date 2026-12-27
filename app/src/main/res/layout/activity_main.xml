@@ -34,8 +34,7 @@
             android:id="@+id/tabDebts"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless">
+            android:layout_weight="1">
 
             <FrameLayout
                 android:id="@+id/pillTabDebts"
@@ -59,8 +58,7 @@
             android:id="@+id/tabSavings"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless">
+            android:layout_weight="1">
 
             <FrameLayout
                 android:id="@+id/pillTabSavings"
@@ -84,8 +82,7 @@
             android:id="@+id/tabHome"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless">
+            android:layout_weight="1">
 
             <FrameLayout
                 android:id="@+id/pillTabHome"
@@ -110,8 +107,7 @@
             android:id="@+id/tabBills"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless">
+            android:layout_weight="1">
 
             <FrameLayout
                 android:id="@+id/pillTabBills"
@@ -135,8 +131,7 @@
             android:id="@+id/tabSettings"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless">
+            android:layout_weight="1">
 
             <FrameLayout
                 android:id="@+id/pillTabSettings"

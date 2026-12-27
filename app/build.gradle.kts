@@ -11,8 +11,8 @@ android {
         applicationId = "com.eliwaalay.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 30
-        versionName = "2.3.1"
+        versionCode = 31
+        versionName = "2.3.2"
 
         resourceConfigurations += listOf("en", "ar")
     }

@@ -182,8 +182,7 @@ class SettingsFragment : Fragment() {
             importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
         }
 
-        binding.btnShareApk.setOnClickListener { shareInstalledApk() }
-        binding.btnShareLink.setOnClickListener { shareDownloadLink() }
+        binding.btnShareLink.setOnClickListener { showShareOptionsDialog() }
 
         binding.btnInstagram.setOnClickListener {
             runCatching {
@@ -234,43 +233,69 @@ class SettingsFragment : Fragment() {
         _binding?.tvReminderTime?.text = String.format(Locale.US, "%02d:%02d", store.reminderHour, store.reminderMinute)
     }
 
-    private fun shareInstalledApk() {
+    private fun showShareOptionsDialog() {
         val ctx = requireContext()
-        runCatching {
-            val source = java.io.File(ctx.applicationInfo.sourceDir)
-            val shareDir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
-            val dest = java.io.File(shareDir, "Dinar.apk")
-            source.copyTo(dest, overwrite = true)
-
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                ctx,
-                "${ctx.packageName}.fileprovider",
-                dest
-            )
-            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                type = "application/vnd.android.package-archive"
-                putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_apk_caption))
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val msg = getString(R.string.share_link_message, SHARE_DOWNLOAD_URL)
+        val options = arrayOf(
+            getString(R.string.share_opt_whatsapp),
+            getString(R.string.share_opt_telegram),
+            getString(R.string.share_opt_sms),
+            getString(R.string.share_opt_copy)
+        )
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.section_share)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> shareToPackage(msg, listOf("com.whatsapp", "com.whatsapp.w4b"))
+                    1 -> shareToPackage(msg, listOf("org.telegram.messenger", "org.thunderdog.challegram"))
+                    2 -> shareToSms(msg)
+                    3 -> copyShareText(msg)
+                }
             }
-            startActivity(android.content.Intent.createChooser(sendIntent, getString(R.string.section_share)))
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun shareToPackage(msg: String, packages: List<String>) {
+        val ctx = requireContext()
+        val pm = ctx.packageManager
+        val targetPkg = packages.firstOrNull { pkg ->
+            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
+        }
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, msg)
+            if (targetPkg != null) setPackage(targetPkg)
+        }
+        runCatching {
+            if (targetPkg != null) {
+                startActivity(intent)
+            } else {
+                startActivity(android.content.Intent.createChooser(intent, getString(R.string.section_share)))
+            }
         }.onFailure {
             Toast.makeText(ctx, R.string.share_fail, Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun shareDownloadLink() {
+    private fun shareToSms(msg: String) {
         val ctx = requireContext()
-        val msg = getString(R.string.share_link_message, SHARE_DOWNLOAD_URL)
-        val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(android.content.Intent.EXTRA_TEXT, msg)
+        val smsIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("smsto:")
+            putExtra("sms_body", msg)
         }
         runCatching {
-            startActivity(android.content.Intent.createChooser(sendIntent, getString(R.string.section_share)))
+            startActivity(smsIntent)
         }.onFailure {
-            Toast.makeText(ctx, R.string.share_fail, Toast.LENGTH_SHORT).show()
+            shareToPackage(msg, emptyList())
         }
+    }
+
+    private fun copyShareText(msg: String) {
+        val ctx = requireContext()
+        val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Dinar", msg))
+        Toast.makeText(ctx, R.string.share_copied, Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {
@@ -280,6 +305,6 @@ class SettingsFragment : Fragment() {
 
     companion object {
         private const val SHARE_DOWNLOAD_URL =
-            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.3.1.apk"
+            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-latest.apk"
     }
 }
