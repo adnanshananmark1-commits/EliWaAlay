@@ -104,6 +104,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.eliwaalay.app.data.ExchangeRateFetcher.refreshIfDue(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleReminderIntent(intent)

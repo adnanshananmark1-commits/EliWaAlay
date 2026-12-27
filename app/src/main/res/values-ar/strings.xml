@@ -135,7 +135,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.9.8</string>
+    <string name="version_label">إلي وعليّ v1.9.9</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">توفير تلقائي: %1$s / يوم</string>
     <string name="goal_auto_row_title">توفير: %1$s</string>
@@ -228,7 +228,7 @@
     <string name="widget_today_format">مصروف اليوم: %1$s</string>
 
     <!-- Auto Exchange Rates -->
-    <string name="rates_auto_toggle">تحديث تلقائي عند وجود إنترنت</string>
+    <string name="rates_auto_toggle">تحديث تلقائي كل 4 ساعات (الليرة اليوم)</string>
     <string name="rates_fetch_now">تحديث الأسعار الآن</string>
     <string name="rates_fetching">جاري التحديث…</string>
     <string name="rates_fetch_ok">تم تحديث أسعار الصرف</string>

@@ -135,7 +135,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.9.8</string>
+    <string name="version_label">Eli Wa Alay v1.9.9</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">Auto saved: %1$s / day</string>
     <string name="goal_auto_row_title">Saving: %1$s</string>
@@ -228,7 +228,7 @@
     <string name="widget_today_format">Today: %1$s</string>
 
     <!-- Auto Exchange Rates -->
-    <string name="rates_auto_toggle">Auto-update when online</string>
+    <string name="rates_auto_toggle">Auto-update every 4h (sp-today.com)</string>
     <string name="rates_fetch_now">Update rates now</string>
     <string name="rates_fetching">Updating…</string>
     <string name="rates_fetch_ok">Exchange rates updated</string>
