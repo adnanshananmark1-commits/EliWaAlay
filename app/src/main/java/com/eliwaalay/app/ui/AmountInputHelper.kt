@@ -3,19 +3,26 @@ package com.eliwaalay.app.ui
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.text.method.DigitsKeyListener
 import android.widget.EditText
 import com.eliwaalay.app.R
 
 /**
  * Formats numeric input with dot (.) thousand separators while typing (e.g., 1000000 -> 1.000.000)
  * and parses formatted values back to Double safely.
+ *
+ * Uses a custom DigitsKeyListener allowing multiple '.' separators so Android's default
+ * single-dot decimal filter never fights or crashes on values >= 1.000.000.
  */
 object AmountInputHelper {
 
     fun attach(editText: EditText) {
         if (editText.getTag(R.id.tag_amount_watcher) == true) return
         editText.setTag(R.id.tag_amount_watcher, true)
+
+        // Keep numeric soft keyboard while allowing multiple '.' thousand separators and ',' decimals
         editText.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        editText.keyListener = DigitsKeyListener.getInstance("0123456789.,")
 
         val watcher = object : TextWatcher {
             private var isFormatting = false
@@ -28,25 +35,30 @@ object AmountInputHelper {
                 val raw = s.toString()
                 if (raw.isEmpty()) return
 
-                val cursor = editText.selectionStart.coerceIn(0, raw.length)
-                // Count digits after cursor so we can restore cursor cleanly
-                val digitsAfterCursor = raw.substring(cursor).count { it.isDigit() }
+                isFormatting = true
+                try {
+                    val cursor = editText.selectionStart.coerceIn(0, raw.length)
+                    val digitsAfterCursor = raw.substring(cursor).count { it.isDigit() }
 
-                val formatted = formatInputWithDots(raw)
-                if (formatted != raw) {
-                    isFormatting = true
-                    s.replace(0, s.length, formatted)
-                    var newCursor = formatted.length
-                    var seen = 0
-                    for (i in formatted.length - 1 downTo 0) {
-                        if (seen == digitsAfterCursor) {
-                            newCursor = i + 1
-                            break
+                    val formatted = formatInputWithDots(raw)
+                    if (formatted != raw) {
+                        s.replace(0, s.length, formatted)
+                        val actualLen = s.length
+                        var newCursor = actualLen
+                        var seen = 0
+                        for (i in actualLen - 1 downTo 0) {
+                            if (seen == digitsAfterCursor) {
+                                newCursor = i + 1
+                                break
+                            }
+                            if (s[i].isDigit()) seen++
+                            if (i == 0 && seen == digitsAfterCursor) newCursor = 0
                         }
-                        if (formatted[i].isDigit()) seen++
-                        if (i == 0 && seen == digitsAfterCursor) newCursor = 0
+                        editText.setSelection(newCursor.coerceIn(0, actualLen))
                     }
-                    editText.setSelection(newCursor.coerceIn(0, formatted.length))
+                } catch (_: Exception) {
+                    // Never crash on unexpected IME input sequences
+                } finally {
                     isFormatting = false
                 }
             }
@@ -57,7 +69,6 @@ object AmountInputHelper {
     /** Formats a raw string using '.' for thousand grouping (e.g. 1000000 -> 1.000.000). */
     fun formatInputWithDots(raw: String): String {
         val cleaned = raw.replace(" ", "")
-        // Support comma as decimal separator if user explicitly typed one
         val hasCommaDecimal = cleaned.contains(',')
         val intRaw: String
         val decRaw: String?
@@ -86,7 +97,7 @@ object AmountInputHelper {
     }
 
     fun formatValue(amount: Double): String {
-        if (amount <= 0.0) return ""
+        if (amount <= 0.0 || amount.isNaN() || amount.isInfinite()) return ""
         val whole = amount.toLong()
         return if (kotlin.math.abs(amount - whole.toDouble()) < 0.001) {
             formatInputWithDots(whole.toString())
@@ -99,7 +110,6 @@ object AmountInputHelper {
     fun parse(raw: String?): Double? {
         val s = raw?.trim()?.replace(" ", "")?.replace("٬", "")?.replace("٫", ".") ?: return null
         if (s.isEmpty()) return null
-        // Convert Arabic-Indic digits if any
         val normalized = buildString {
             for (ch in s) {
                 when (ch) {

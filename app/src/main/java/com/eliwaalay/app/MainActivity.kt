@@ -97,7 +97,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: Int) {
-        val changed = activeTab != tab
         activeTab = tab
         updateNavColors(tab, animate = true)
         val frag: Fragment = when (tab) {
@@ -107,11 +106,9 @@ class MainActivity : AppCompatActivity() {
             TAB_SETTINGS -> SettingsFragment()
             else -> HomeFragment()
         }
-        val tx = supportFragmentManager.beginTransaction()
-        if (changed) {
-            tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-        }
-        tx.replace(R.id.fragmentContainer, frag).commit()
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, frag)
+            .commit()
     }
 
     private fun refreshCurrent() {
