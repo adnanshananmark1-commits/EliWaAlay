@@ -280,6 +280,6 @@ class SettingsFragment : Fragment() {
 
     companion object {
         private const val SHARE_DOWNLOAD_URL =
-            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.2.5.apk"
+            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.3.0.apk"
     }
 }

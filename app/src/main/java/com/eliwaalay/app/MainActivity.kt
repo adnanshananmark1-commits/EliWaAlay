@@ -45,18 +45,38 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        binding.viewPager.adapter = object : androidx.viewpager2.adapter.FragmentStateAdapter(this) {
+            override fun getItemCount(): Int = 5
+            override fun createFragment(position: Int): Fragment = when (position) {
+                TAB_DEBTS -> DebtsFragment()
+                TAB_SAVINGS -> GoalsFragment()
+                TAB_BILLS -> BillsFragment()
+                TAB_SETTINGS -> SettingsFragment()
+                else -> HomeFragment()
+            }
+        }
+        binding.viewPager.offscreenPageLimit = 4
+        binding.viewPager.registerOnPageChangeCallback(
+            object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    val changed = activeTab != position
+                    activeTab = position
+                    updateNavColors(position, animate = changed)
+                    refreshTab(position)
+                }
+            }
+        )
+
         binding.tabDebts.setOnClickListener { switchTab(TAB_DEBTS) }
         binding.tabSavings.setOnClickListener { switchTab(TAB_SAVINGS) }
         binding.tabHome.setOnClickListener { switchTab(TAB_HOME) }
         binding.tabBills.setOnClickListener { switchTab(TAB_BILLS) }
         binding.tabSettings.setOnClickListener { switchTab(TAB_SETTINGS) }
 
-        if (savedInstanceState == null) {
-            switchTab(TAB_HOME)
-        } else {
-            activeTab = savedInstanceState.getInt(KEY_TAB, TAB_HOME)
-            updateNavColors(activeTab)
-        }
+        val initialTab = savedInstanceState?.getInt(KEY_TAB, TAB_HOME) ?: TAB_HOME
+        activeTab = initialTab
+        binding.viewPager.setCurrentItem(initialTab, false)
+        updateNavColors(initialTab, animate = false)
 
         if (!store.languageChosen) {
             binding.root.post {
@@ -132,27 +152,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: Int) {
-        activeTab = tab
-        updateNavColors(tab, animate = true)
-        val frag: Fragment = when (tab) {
-            TAB_DEBTS -> DebtsFragment()
-            TAB_SAVINGS -> GoalsFragment()
-            TAB_BILLS -> BillsFragment()
-            TAB_SETTINGS -> SettingsFragment()
-            else -> HomeFragment()
+        if (binding.viewPager.currentItem != tab) {
+            binding.viewPager.setCurrentItem(tab, false)
+        } else {
+            updateNavColors(tab, animate = true)
+            refreshTab(tab)
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, frag)
-            .commit()
+    }
+
+    private fun refreshTab(tab: Int) {
+        val frag = supportFragmentManager.findFragmentByTag("f$tab") ?: return
+        when (frag) {
+            is HomeFragment -> frag.refresh()
+            is GoalsFragment -> frag.refresh()
+            is BillsFragment -> frag.refresh()
+            is DebtsFragment -> frag.refresh()
+            is SettingsFragment -> frag.refresh()
+        }
     }
 
     private fun refreshCurrent() {
-        val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
-        if (current is HomeFragment) current.refresh()
-        if (current is GoalsFragment) current.refresh()
-        if (current is BillsFragment) current.refresh()
-        if (current is DebtsFragment) current.refresh()
-        if (current is SettingsFragment) current.refresh()
+        refreshTab(activeTab)
     }
 
     private fun updateNavColors(tab: Int, animate: Boolean = false) {
