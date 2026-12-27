@@ -56,7 +56,7 @@ data class FixedBill(
     val name: String,
     val amount: Double,
     val currency: Currency,
-    val paidThisMonth: Boolean = false
+    val paidThisMonth: Boolean = true
 )
 
 data class DailyExpense(

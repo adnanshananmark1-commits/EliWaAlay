@@ -58,12 +58,7 @@ class BillsFragment : Fragment() {
             val item = ItemBillBinding.inflate(inflater, b.billsListContainer, false)
             item.tvBillName.text = bill.name
             item.tvBillAmount.text = MoneyFormatter.format(bill.amount, bill.currency)
-            item.cbBillPaid.isChecked = bill.paidThisMonth
-            item.tvBillStatus.text = if (bill.paidThisMonth) getString(R.string.bill_paid_badge) else bill.currency.code
-            item.cbBillPaid.setOnCheckedChangeListener { _, isChecked ->
-                store.addOrUpdateBill(bill.copy(paidThisMonth = isChecked))
-                refresh()
-            }
+            item.tvBillStatus.text = getString(R.string.bill_paid_badge)
             item.btnBillDelete.setOnClickListener {
                 store.deleteBill(bill.id)
                 refresh()

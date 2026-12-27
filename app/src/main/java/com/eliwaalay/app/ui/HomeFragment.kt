@@ -79,7 +79,7 @@ class HomeFragment : Fragment() {
         val todayKey = store.todayKey()
         val rows = mutableListOf<RowItem>()
 
-        // Active savings goals' daily reserved amount shown under Today
+        // Active savings goals' daily reserved amount shown under Today (ts=0 so real expenses always come first!)
         store.getGoals().filter { it.remaining > 0.001 }.forEach { goal ->
             val dailyAmt = goal.neededPerDay
             rows.add(
@@ -93,7 +93,7 @@ class HomeFragment : Fragment() {
                     amountStr = "-" + MoneyFormatter.format(dailyAmt, goal.currency),
                     isIncome = false,
                     isAutoGoal = true,
-                    ts = Long.MAX_VALUE - 1
+                    ts = 0L
                 )
             )
         }
@@ -156,7 +156,7 @@ class HomeFragment : Fragment() {
         )
 
         val displayedDailyLimit = if (snap.todayExpenses <= 0.001) snap.dailyLimit else snap.newDailyLimit
-        b.tvDailyLimit.text = MoneyFormatter.formatWhole(displayedDailyLimit, cur)
+        b.tvDailyLimit.text = "${getString(R.string.home_daily_budget_label)}: ${MoneyFormatter.formatWhole(displayedDailyLimit, cur)}"
         b.tvTodaySpent.text = getString(
             R.string.home_today_spent,
             MoneyFormatter.format(snap.todayExpenses + snap.dailyGoalReserve, cur)
@@ -183,13 +183,13 @@ class HomeFragment : Fragment() {
             b.warningBanner.isVisible = false
         }
 
-        // Latest expense ONLY + total count badge
+        // Latest real expense/income immediately; if none logged yet, show one auto savings goal row
         val allRows = buildAllRows()
+        val latest = allRows.firstOrNull { !it.isAutoGoal } ?: allRows.firstOrNull()
         b.tvExpenseCountBadge.text = allRows.size.toString()
         b.btnViewAllExpenses.isVisible = allRows.isNotEmpty()
         b.recentExpensesContainer.removeAllViews()
 
-        val latest = allRows.firstOrNull()
         b.tvNoExpenses.isVisible = latest == null
         if (latest != null) {
             bindRowView(LayoutInflater.from(ctx), b.recentExpensesContainer, latest) { refresh() }

@@ -9,16 +9,9 @@
     android:orientation="horizontal"
     android:padding="13dp">
 
-    <CheckBox
-        android:id="@+id/cbBillPaid"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:buttonTint="@color/primary" />
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
         android:layout_weight="1"
         android:orientation="vertical">
 

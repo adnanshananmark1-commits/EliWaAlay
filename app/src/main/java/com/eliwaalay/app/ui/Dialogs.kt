@@ -152,7 +152,7 @@ object Dialogs {
                             name = context.getString(labelRes),
                             amount = amt,
                             currency = chosenCurrency,
-                            paidThisMonth = false
+                            paidThisMonth = true
                         )
                     )
                 }
@@ -425,7 +425,7 @@ object Dialogs {
                     name = name,
                     amount = amount,
                     currency = cur,
-                    paidThisMonth = false
+                    paidThisMonth = true
                 )
             )
             dialog.dismiss()

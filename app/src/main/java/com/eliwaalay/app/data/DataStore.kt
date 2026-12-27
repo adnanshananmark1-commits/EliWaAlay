@@ -108,7 +108,7 @@ class DataStore(context: Context) {
                     name = o.getString("name"),
                     amount = o.optDouble("amount", 0.0),
                     currency = Currency.fromCode(o.optString("currency")),
-                    paidThisMonth = o.optBoolean("paid", false)
+                    paidThisMonth = true
                 )
             }
         } catch (_: Exception) {
