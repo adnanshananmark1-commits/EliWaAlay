@@ -1,9 +1,16 @@
 package com.eliwaalay.app.ui
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -11,11 +18,11 @@ import androidx.fragment.app.Fragment
 import com.eliwaalay.app.R
 import com.eliwaalay.app.data.Currency
 import com.eliwaalay.app.data.DataStore
-import com.eliwaalay.app.data.ExpenseCategory
 import com.eliwaalay.app.data.MoneyFormatter
 import com.eliwaalay.app.data.PayCycle
 import com.eliwaalay.app.databinding.FragmentHomeBinding
 import com.eliwaalay.app.databinding.ItemExpenseBinding
+import com.google.android.material.button.MaterialButton
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -25,7 +32,19 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private lateinit var store: DataStore
-    private var detailsExpanded = false
+
+    private data class RowItem(
+        val id: String,
+        val title: String,
+        val subtitle: String,
+        val dateKey: String,
+        val amount: Double,
+        val currency: Currency,
+        val amountStr: String,
+        val isIncome: Boolean,
+        val isAutoGoal: Boolean,
+        val ts: Long
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -49,15 +68,53 @@ class HomeFragment : Fragment() {
         binding.btnAddIncome.setOnClickListener {
             Dialogs.showAddIncome(requireContext()) { refresh() }
         }
-        binding.btnToggleDetails.setOnClickListener {
-            detailsExpanded = !detailsExpanded
-            binding.detailsContainer.isVisible = detailsExpanded
-            binding.tvToggleDetailsLabel.setText(
-                if (detailsExpanded) R.string.home_hide_details else R.string.home_show_details
-            )
+        binding.btnViewAllExpenses.setOnClickListener {
+            showAllExpensesDialog()
         }
 
         refresh()
+    }
+
+    private fun buildAllRows(): List<RowItem> {
+        val todayKey = store.todayKey()
+        val rows = mutableListOf<RowItem>()
+
+        // Active savings goals' daily reserved amount shown under Today
+        store.getGoals().filter { it.remaining > 0.001 }.forEach { goal ->
+            val dailyAmt = goal.neededPerDay
+            rows.add(
+                RowItem(
+                    id = "goal_${goal.id}",
+                    title = getString(R.string.goal_auto_row_title, goal.name),
+                    subtitle = getString(R.string.goal_auto_row_sub),
+                    dateKey = todayKey,
+                    amount = dailyAmt,
+                    currency = goal.currency,
+                    amountStr = "-" + MoneyFormatter.format(dailyAmt, goal.currency),
+                    isIncome = false,
+                    isAutoGoal = true,
+                    ts = Long.MAX_VALUE - 1
+                )
+            )
+        }
+
+        store.getExpenses().forEach { e ->
+            rows.add(
+                RowItem(
+                    e.id, e.title, e.dateKey, e.dateKey, e.amount, e.currency,
+                    "-" + MoneyFormatter.format(e.amount, e.currency), false, false, e.timestamp
+                )
+            )
+        }
+        store.getExtraIncomes().forEach { i ->
+            rows.add(
+                RowItem(
+                    i.id, i.title, i.dateKey, i.dateKey, i.amount, i.currency,
+                    "+" + MoneyFormatter.format(i.amount, i.currency), true, false, i.timestamp
+                )
+            )
+        }
+        return rows.sortedByDescending { it.ts }
     }
 
     fun refresh() {
@@ -108,7 +165,7 @@ class HomeFragment : Fragment() {
         b.tvStatBills.text = MoneyFormatter.format(snap.totalFixedBills, cur)
         b.tvStatSpent.text = MoneyFormatter.format(snap.totalMonthExpenses + snap.monthlyGoalReserve, cur)
 
-        // Show friendly warning + recalculated daily limit (90% spent takes priority)
+        // Friendly warning + recalculated daily limit (90% spent takes priority)
         if (snap.isNinetyPercentSpent || snap.isOverspentToday || snap.isOverMonthlyBudget) {
             b.warningBanner.isVisible = true
             b.tvWarningText.setText(
@@ -126,199 +183,190 @@ class HomeFragment : Fragment() {
             b.warningBanner.isVisible = false
         }
 
-        // --- Recent Activity grouped by day (including active Savings Goals daily reserve!) ---
-        data class RowItem(
-            val id: String,
-            val title: String,
-            val subtitle: String,
-            val dateKey: String,
-            val amount: Double,
-            val currency: Currency,
-            val amountStr: String,
-            val isIncome: Boolean,
-            val isAutoGoal: Boolean,
-            val ts: Long
-        )
-
-        val todayKey = store.todayKey()
-        val yestCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-        val yesterdayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yestCal.time)
-
-        val rows = mutableListOf<RowItem>()
-
-        // Show active savings goals' daily reserved amount right inside Today's expenses
-        store.getGoals().filter { it.remaining > 0.001 }.forEach { goal ->
-            val dailyAmt = goal.neededPerDay
-            rows.add(
-                RowItem(
-                    id = "goal_${goal.id}",
-                    title = getString(R.string.goal_auto_row_title, goal.name),
-                    subtitle = getString(R.string.goal_auto_row_sub),
-                    dateKey = todayKey,
-                    amount = dailyAmt,
-                    currency = goal.currency,
-                    amountStr = "-" + MoneyFormatter.format(dailyAmt, goal.currency),
-                    isIncome = false,
-                    isAutoGoal = true,
-                    ts = Long.MAX_VALUE - 1
-                )
-            )
-        }
-
-        store.getExpenses().forEach { e ->
-            rows.add(RowItem(e.id, e.title, e.dateKey, e.dateKey, e.amount, e.currency, "-" + MoneyFormatter.format(e.amount, e.currency), false, false, e.timestamp))
-        }
-        store.getExtraIncomes().forEach { i ->
-            rows.add(RowItem(i.id, i.title, i.dateKey, i.dateKey, i.amount, i.currency, "+" + MoneyFormatter.format(i.amount, i.currency), true, false, i.timestamp))
-        }
-
-        val grouped = rows.sortedByDescending { it.ts }.groupBy { it.dateKey }
-            .toSortedMap(compareByDescending { it })
-
+        // Latest expense ONLY + total count badge
+        val allRows = buildAllRows()
+        b.tvExpenseCountBadge.text = allRows.size.toString()
+        b.btnViewAllExpenses.isVisible = allRows.isNotEmpty()
         b.recentExpensesContainer.removeAllViews()
-        b.tvNoExpenses.isVisible = grouped.isEmpty()
-        val inflater = LayoutInflater.from(ctx)
+
+        val latest = allRows.firstOrNull()
+        b.tvNoExpenses.isVisible = latest == null
+        if (latest != null) {
+            bindRowView(LayoutInflater.from(ctx), b.recentExpensesContainer, latest) { refresh() }
+        }
+
+        // Daily famous Arabic quote about money (rotates automatically every day, NO authors)
+        val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+        val quote = DAILY_QUOTES_AR[dayOfYear % DAILY_QUOTES_AR.size]
+        b.tvDailyQuote.text = "«$quote»"
+    }
+
+    private fun bindRowView(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        item: RowItem,
+        onChanged: () -> Unit
+    ) {
+        val ctx = requireContext()
+        val row = ItemExpenseBinding.inflate(inflater, parent, false)
+        row.tvItemTitle.text = item.title
+        row.tvItemSubtitle.text = item.subtitle
+        row.tvItemAmount.text = item.amountStr
+        row.tvItemAmount.setTextColor(
+            ContextCompat.getColor(
+                ctx,
+                when {
+                    item.isAutoGoal -> R.color.primary
+                    item.isIncome -> R.color.emerald
+                    else -> R.color.coral
+                }
+            )
+        )
+        row.btnItemDelete.isVisible = !item.isAutoGoal
+        if (!item.isAutoGoal) {
+            row.btnItemDelete.setOnClickListener {
+                if (item.isIncome) {
+                    store.deleteExtraIncome(item.id)
+                } else {
+                    store.deleteExpense(item.id)
+                    Toast.makeText(ctx, R.string.expense_deleted, Toast.LENGTH_SHORT).show()
+                }
+                onChanged()
+            }
+        }
+        parent.addView(row.root)
+    }
+
+    private fun showAllExpensesDialog() {
+        val ctx = requireContext()
         val dp = resources.displayMetrics.density
+        val dialog = Dialog(ctx)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
 
-        grouped.forEach { (dateKey, dayItems) ->
-            val headerRow = android.widget.LinearLayout(ctx).apply {
-                orientation = android.widget.LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding((4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt())
-            }
-            val dateLabel = when (dateKey) {
-                todayKey -> "${getString(R.string.label_today)} • $dateKey"
-                yesterdayKey -> "${getString(R.string.label_yesterday)} • $dateKey"
-                else -> dateKey
-            }
-            val tvDate = android.widget.TextView(ctx).apply {
-                text = dateLabel
-                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
-                textSize = 12.5f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            headerRow.addView(tvDate)
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card)
+            setPadding((18 * dp).toInt(), (18 * dp).toInt(), (18 * dp).toInt(), (14 * dp).toInt())
+        }
 
-            val dayTotals = dayItems.filter { !it.isIncome }
-                .groupBy { it.currency }
-                .map { (c, list) -> "-" + MoneyFormatter.format(list.sumOf { it.amount }, c) }
-            if (dayTotals.isNotEmpty()) {
-                headerRow.addView(android.widget.TextView(ctx).apply {
-                    text = dayTotals.joinToString(" • ")
-                    setTextColor(ContextCompat.getColor(ctx, R.color.coral))
-                    textSize = 12f
+        val title = TextView(ctx).apply {
+            text = getString(R.string.home_all_expenses_title)
+            setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
+            textSize = 18f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        root.addView(title)
+
+        val scroll = ScrollView(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.58).toInt()
+            ).apply {
+                topMargin = (12 * dp).toInt()
+            }
+        }
+        val listContainer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        scroll.addView(listContainer)
+        root.addView(scroll)
+
+        fun populate() {
+            listContainer.removeAllViews()
+            val allRows = buildAllRows()
+            val todayKey = store.todayKey()
+            val yestCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+            val yesterdayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yestCal.time)
+            val grouped = allRows.groupBy { it.dateKey }.toSortedMap(compareByDescending { it })
+            val inflater = LayoutInflater.from(ctx)
+
+            grouped.forEach { (dateKey, dayItems) ->
+                val headerRow = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding((4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt())
+                }
+                val dateLabel = when (dateKey) {
+                    todayKey -> "${getString(R.string.label_today)} • $dateKey"
+                    yesterdayKey -> "${getString(R.string.label_yesterday)} • $dateKey"
+                    else -> dateKey
+                }
+                headerRow.addView(TextView(ctx).apply {
+                    text = dateLabel
+                    setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+                    textSize = 12.5f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 })
-            }
-            b.recentExpensesContainer.addView(headerRow)
+                val dayTotals = dayItems.filter { !it.isIncome }
+                    .groupBy { it.currency }
+                    .map { (c, list) -> "-" + MoneyFormatter.format(list.sumOf { it.amount }, c) }
+                if (dayTotals.isNotEmpty()) {
+                    headerRow.addView(TextView(ctx).apply {
+                        text = dayTotals.joinToString(" • ")
+                        setTextColor(ContextCompat.getColor(ctx, R.color.coral))
+                        textSize = 12f
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    })
+                }
+                listContainer.addView(headerRow)
 
-            dayItems.forEach { item ->
-                val row = ItemExpenseBinding.inflate(inflater, b.recentExpensesContainer, false)
-                row.tvItemTitle.text = item.title
-                row.tvItemSubtitle.text = item.subtitle
-                row.tvItemAmount.text = item.amountStr
-                row.tvItemAmount.setTextColor(
-                    ContextCompat.getColor(
-                        ctx,
-                        when {
-                            item.isAutoGoal -> R.color.primary
-                            item.isIncome -> R.color.emerald
-                            else -> R.color.coral
-                        }
-                    )
-                )
-                row.btnItemDelete.isVisible = !item.isAutoGoal
-                if (!item.isAutoGoal) {
-                    row.btnItemDelete.setOnClickListener {
-                        if (item.isIncome) {
-                            store.deleteExtraIncome(item.id)
-                        } else {
-                            store.deleteExpense(item.id)
-                            Toast.makeText(ctx, R.string.expense_deleted, Toast.LENGTH_SHORT).show()
-                        }
+                dayItems.forEach { item ->
+                    bindRowView(inflater, listContainer, item) {
                         refresh()
+                        populate()
                     }
                 }
-                b.recentExpensesContainer.addView(row.root)
             }
         }
+        populate()
 
-        // --- Collapsible Details & Insights ---
-        val uni = store.calculateUnifiedTotals()
-        val wealthText = MoneyFormatter.format(uni.netWealth, uni.displayCurrency)
-        b.tvNetWealthPreview.text = wealthText
-        b.tvNetWealthAmount.text = wealthText
-        b.tvNetWealthAmount.setTextColor(
-            ContextCompat.getColor(ctx, if (uni.netWealth < 0) R.color.coral else R.color.primary)
+        val btnClose = MaterialButton(ctx).apply {
+            text = getString(R.string.close)
+            setTextColor(ContextCompat.getColor(ctx, R.color.on_primary))
+            setBackgroundColor(ContextCompat.getColor(ctx, R.color.primary))
+            cornerRadius = (12 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (44 * dp).toInt()
+            ).apply {
+                topMargin = (12 * dp).toInt()
+            }
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(btnClose)
+
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
         )
-
-        val totalsByDay = store.getExpenses()
-            .filter { it.currency == cur }
-            .groupBy { it.dateKey }
-            .mapValues { (_, list) -> list.sumOf { it.amount } }
-        if (totalsByDay.isNotEmpty()) {
-            val highest = totalsByDay.maxByOrNull { it.value }!!
-            val lowest = totalsByDay.minByOrNull { it.value }!!
-            fun friendlyDay(key: String) = when (key) {
-                todayKey -> getString(R.string.label_today)
-                yesterdayKey -> getString(R.string.label_yesterday)
-                else -> key
-            }
-            b.spendStatsCard.isVisible = true
-            b.tvHighestDayDate.text = friendlyDay(highest.key)
-            b.tvHighestDayAmount.text = MoneyFormatter.format(highest.value, cur)
-            b.tvLowestDayDate.text = friendlyDay(lowest.key)
-            b.tvLowestDayAmount.text = MoneyFormatter.format(lowest.value, cur)
-        } else {
-            b.spendStatsCard.isVisible = false
-        }
-
-        val insights = store.calculateMonthlyInsights()
-        val uCur = insights.currency
-        b.tvInsightSavingsRate.text = "${insights.savingsRatePercent}%"
-        b.tvInsightSavingsRate.setTextColor(
-            ContextCompat.getColor(ctx, if (insights.savingsRatePercent >= 0) R.color.emerald else R.color.coral)
-        )
-        b.tvInsightVsLastMonth.text = insights.monthDiffPercent?.let { diff ->
-            if (diff >= 0) "+$diff%" else "$diff%"
-        } ?: getString(R.string.insights_no_last_month)
-
-        b.tvInsightIncomeVsSpent.text =
-            "${getString(R.string.insights_income_vs_spent)}:  ${MoneyFormatter.format(insights.thisMonthIncome, uCur)}  /  ${MoneyFormatter.format(insights.thisMonthSpent, uCur)}"
-
-        fun catLabel(cat: ExpenseCategory): String = getString(
-            when (cat) {
-                ExpenseCategory.FOOD -> R.string.cat_food
-                ExpenseCategory.TRANSPORT -> R.string.cat_transport
-                ExpenseCategory.SHOPPING -> R.string.cat_shopping
-                ExpenseCategory.BILLS -> R.string.cat_bills
-                ExpenseCategory.HEALTH -> R.string.cat_health
-                ExpenseCategory.FUN -> R.string.cat_fun
-                ExpenseCategory.OTHER -> R.string.cat_other
-            }
-        )
-
-        val topCat = insights.topCategory
-        b.tvInsightTopCat.isVisible = topCat != null
-        if (topCat != null) {
-            b.tvInsightTopCat.text =
-                "${getString(R.string.insights_top_category)}: ${catLabel(topCat)} (${MoneyFormatter.format(insights.topCategoryAmount, uCur)})"
-        }
-
-        if (insights.topSpendDays.isNotEmpty()) {
-            b.tvTopDaysList.isVisible = true
-            val daysText = insights.topSpendDays.joinToString("  •  ") { (d, amt) ->
-                "$d (${MoneyFormatter.format(amt, uCur)})"
-            }
-            b.tvTopDaysList.text = "${getString(R.string.insights_top_days)}: $daysText"
-        } else {
-            b.tvTopDaysList.isVisible = false
-        }
+        dialog.show()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        private val DAILY_QUOTES_AR = listOf(
+            "القرش الذي توفّره هو قرش تكسبه.",
+            "لا تدّخر ما يتبقّى بعد الإنفاق، بل أنفق ما يتبقّى بعد الادّخار.",
+            "لا تضع كل بيضك في سلة واحدة.",
+            "المال خادمٌ جيد، لكنه سيّدٌ سيّئ.",
+            "الغنيّ ليس من يملك الكثير، بل من يحتاج إلى القليل.",
+            "إن لم تجد طريقةً تجني بها المال وأنت نائم، فستعمل حتى تموت.",
+            "المهمّ ليس مقدار المال الذي تكسبه، بل مقدار ما تحتفظ به.",
+            "احذر النفقات الصغيرة؛ فثقبٌ صغير يُغرق سفينةً عظيمة.",
+            "الوقت أكثر قيمةً من المال؛ يمكنك الحصول على مزيد من المال، لكن لا يمكنك الحصول على مزيد من الوقت.",
+            "اشترِ ما تحتاج إليه، وإلا ستضطرّ لبيع ما تحتاج إليه.",
+            "الفقير من يملك عقلاً فقيراً، لا من يملك جيباً فارغاً.",
+            "الاقتصاد نصف المعيشة.",
+            "قليلٌ دائمٌ خيرٌ من كثيرٍ منقطع.",
+            "إذا اشتريت أشياءً لا تحتاج إليها، فسرعان ما ستبيع أشياءً تحتاج إليها.",
+            "المعرفة بالمال استثمارٌ يدرّ أفضل العوائد."
+        )
     }
 }
