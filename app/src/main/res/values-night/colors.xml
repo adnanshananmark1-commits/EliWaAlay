@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark Theme: Calm Flat 2D Financial Palette -->
-    <color name="bg_app">#0D1418</color>
-    <color name="surface_card">#162026</color>
-    <color name="surface_subtle">#1E2B33</color>
-    <color name="divider">#273640</color>
+    <!-- Dark Theme: Soft, eye-comfortable matte charcoal palette -->
+    <color name="bg_app">#12161A</color>
+    <color name="surface_card">#1A2026</color>
+    <color name="surface_subtle">#222A31</color>
+    <color name="divider">#2B343D</color>
 
-    <color name="primary">#2DD4BF</color>
-    <color name="primary_dim">#123435</color>
-    <color name="on_primary">#062624</color>
+    <color name="primary">#5FB3A8</color>
+    <color name="primary_dim">#1D3131</color>
+    <color name="on_primary">#0E1A19</color>
 
-    <color name="emerald">#34D399</color>
-    <color name="emerald_dim">#12382B</color>
+    <color name="emerald">#63B892</color>
+    <color name="emerald_dim">#1A2F27</color>
 
-    <color name="coral">#F87171</color>
-    <color name="coral_dim">#3B1B1D</color>
+    <color name="coral">#DF8484</color>
+    <color name="coral_dim">#332022</color>
 
-    <color name="amber">#FBBF24</color>
-    <color name="amber_dim">#3A2C10</color>
+    <color name="amber">#D8B268</color>
+    <color name="amber_dim">#302819</color>
 
-    <color name="text_primary">#F0F5F7</color>
-    <color name="text_secondary">#96A7B1</color>
-    <color name="text_muted">#637580</color>
+    <color name="text_primary">#DCE3E8</color>
+    <color name="text_secondary">#9AA8B2</color>
+    <color name="text_muted">#6E7D87</color>
 </resources>

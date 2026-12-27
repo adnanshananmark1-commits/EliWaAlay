@@ -121,7 +121,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.1.0</string>
+    <string name="version_label">Eli Wa Alay v1.2.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Step-by-step Wizard -->
