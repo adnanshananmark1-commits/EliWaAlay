@@ -135,7 +135,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.9.1</string>
+    <string name="version_label">Eli Wa Alay v1.9.2</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">Auto saved: %1$s / day</string>
     <string name="goal_auto_row_title">Saving: %1$s</string>
@@ -221,4 +221,9 @@
     <string name="edit">Edit</string>
     <string name="invalid_amount">Please enter a valid amount</string>
     <string name="invalid_name">Please enter a name</string>
+
+    <!-- Widget -->
+    <string name="widget_question">What did you spend today?</string>
+    <string name="widget_description">Quick shortcut to log today\'s spending</string>
+    <string name="widget_today_format">Today: %1$s</string>
 </resources>

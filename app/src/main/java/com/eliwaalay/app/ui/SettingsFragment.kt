@@ -179,6 +179,16 @@ class SettingsFragment : Fragment() {
             importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
         }
 
+        binding.btnInstagram.setOnClickListener {
+            runCatching {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    Uri.parse("https://www.instagram.com/adnan_shanan.b?lqvp=Z294NDF3cm41NjFl")
+                )
+                startActivity(intent)
+            }
+        }
+
         refresh()
     }
 

@@ -135,7 +135,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.9.1</string>
+    <string name="version_label">إلي وعليّ v1.9.2</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">توفير تلقائي: %1$s / يوم</string>
     <string name="goal_auto_row_title">توفير: %1$s</string>
@@ -221,4 +221,9 @@
     <string name="edit">تعديل</string>
     <string name="invalid_amount">الرجاء إدخال مبلغ صحيح</string>
     <string name="invalid_name">الرجاء إدخال الاسم</string>
+
+    <!-- Widget -->
+    <string name="widget_question">شو دفعت اليوم ؟؟</string>
+    <string name="widget_description">اختصار سريع لتسجيل مصاريف اليوم</string>
+    <string name="widget_today_format">مصروف اليوم: %1$s</string>
 </resources>

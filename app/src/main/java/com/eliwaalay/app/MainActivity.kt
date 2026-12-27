@@ -97,8 +97,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: Int) {
+        val changed = activeTab != tab
         activeTab = tab
-        updateNavColors(tab)
+        updateNavColors(tab, animate = true)
         val frag: Fragment = when (tab) {
             TAB_DEBTS -> DebtsFragment()
             TAB_SAVINGS -> GoalsFragment()
@@ -106,9 +107,11 @@ class MainActivity : AppCompatActivity() {
             TAB_SETTINGS -> SettingsFragment()
             else -> HomeFragment()
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, frag)
-            .commit()
+        val tx = supportFragmentManager.beginTransaction()
+        if (changed) {
+            tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
+        tx.replace(R.id.fragmentContainer, frag).commit()
     }
 
     private fun refreshCurrent() {
@@ -120,7 +123,7 @@ class MainActivity : AppCompatActivity() {
         if (current is SettingsFragment) current.refresh()
     }
 
-    private fun updateNavColors(tab: Int) {
+    private fun updateNavColors(tab: Int, animate: Boolean = false) {
         val activeColor = ContextCompat.getColor(this, R.color.primary)
         val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
 
@@ -128,6 +131,35 @@ class MainActivity : AppCompatActivity() {
             val c = if (selected) activeColor else inactiveColor
             ic.setColorFilter(c)
             tv.setTextColor(c)
+            if (animate) {
+                ic.animate().cancel()
+                if (selected) {
+                    ic.scaleX = 0.85f
+                    ic.scaleY = 0.85f
+                    ic.translationY = 4f
+                    ic.animate()
+                        .scaleX(1.12f)
+                        .scaleY(1.12f)
+                        .translationY(-2f)
+                        .setDuration(140)
+                        .withEndAction {
+                            ic.animate()
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .translationY(0f)
+                                .setDuration(120)
+                                .start()
+                        }
+                        .start()
+                } else {
+                    ic.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .translationY(0f)
+                        .setDuration(120)
+                        .start()
+                }
+            }
         }
 
         apply(binding.icTabDebts, binding.tvTabDebts, tab == TAB_DEBTS)

@@ -41,14 +41,9 @@ class BillsFragment : Fragment() {
         val ctx = requireContext()
         val bills = store.getBills()
 
-        val totalsByCurrency = bills.groupBy { it.currency }.map { (cur, list) ->
-            MoneyFormatter.format(list.sumOf { it.amount }, cur)
-        }
-        b.tvBillsTotal.text = if (totalsByCurrency.isEmpty()) {
-            MoneyFormatter.format(0.0, store.salaryCurrency)
-        } else {
-            totalsByCurrency.joinToString(" • ")
-        }
+        val baseCur = store.salaryCurrency
+        val totalInSalaryCur = bills.sumOf { store.convertAmount(it.amount, it.currency, baseCur) }
+        b.tvBillsTotal.text = MoneyFormatter.format(totalInSalaryCur, baseCur)
 
         b.billsListContainer.removeAllViews()
         b.tvBillsEmpty.isVisible = bills.isEmpty()
@@ -58,7 +53,12 @@ class BillsFragment : Fragment() {
             val item = ItemBillBinding.inflate(inflater, b.billsListContainer, false)
             item.tvBillName.text = bill.name
             item.tvBillAmount.text = MoneyFormatter.format(bill.amount, bill.currency)
-            item.tvBillStatus.text = getString(R.string.bill_paid_badge)
+            item.tvBillStatus.text = if (bill.currency != baseCur) {
+                val conv = store.convertAmount(bill.amount, bill.currency, baseCur)
+                "${getString(R.string.bill_paid_badge)} • ≈ ${MoneyFormatter.format(conv, baseCur)}"
+            } else {
+                getString(R.string.bill_paid_badge)
+            }
             item.btnBillDelete.setOnClickListener {
                 store.deleteBill(bill.id)
                 refresh()

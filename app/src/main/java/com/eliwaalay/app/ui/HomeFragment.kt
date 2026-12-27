@@ -79,6 +79,16 @@ class HomeFragment : Fragment() {
         val todayKey = store.todayKey()
         val rows = mutableListOf<RowItem>()
 
+        val baseCur = store.salaryCurrency
+        fun subtitleWithConversion(baseSub: String, amount: Double, cur: Currency): String {
+            return if (cur != baseCur) {
+                val converted = store.convertAmount(amount, cur, baseCur)
+                "$baseSub • ≈ ${MoneyFormatter.format(converted, baseCur)}"
+            } else {
+                baseSub
+            }
+        }
+
         // Active savings goals' daily reserved amount shown under Today (ts=0 so real expenses always come first!)
         store.getGoals().filter { it.remaining > 0.001 }.forEach { goal ->
             val dailyAmt = goal.neededPerDay
@@ -86,7 +96,7 @@ class HomeFragment : Fragment() {
                 RowItem(
                     id = "goal_${goal.id}",
                     title = getString(R.string.goal_auto_row_title, goal.name),
-                    subtitle = getString(R.string.goal_auto_row_sub),
+                    subtitle = subtitleWithConversion(getString(R.string.goal_auto_row_sub), dailyAmt, goal.currency),
                     dateKey = todayKey,
                     amount = dailyAmt,
                     currency = goal.currency,
@@ -101,7 +111,7 @@ class HomeFragment : Fragment() {
         store.getExpenses().forEach { e ->
             rows.add(
                 RowItem(
-                    e.id, e.title, e.dateKey, e.dateKey, e.amount, e.currency,
+                    e.id, e.title, subtitleWithConversion(e.dateKey, e.amount, e.currency), e.dateKey, e.amount, e.currency,
                     "-" + MoneyFormatter.format(e.amount, e.currency), false, false, e.timestamp
                 )
             )
@@ -109,7 +119,7 @@ class HomeFragment : Fragment() {
         store.getExtraIncomes().forEach { i ->
             rows.add(
                 RowItem(
-                    i.id, i.title, i.dateKey, i.dateKey, i.amount, i.currency,
+                    i.id, i.title, subtitleWithConversion(i.dateKey, i.amount, i.currency), i.dateKey, i.amount, i.currency,
                     "+" + MoneyFormatter.format(i.amount, i.currency), true, false, i.timestamp
                 )
             )
@@ -199,6 +209,8 @@ class HomeFragment : Fragment() {
         val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
         val quote = DAILY_QUOTES_AR[dayOfYear % DAILY_QUOTES_AR.size]
         b.tvDailyQuote.text = "«$quote»"
+
+        com.eliwaalay.app.widget.ExpenseWidgetProvider.updateAll(ctx)
     }
 
     private fun bindRowView(

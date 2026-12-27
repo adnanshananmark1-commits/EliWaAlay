@@ -133,6 +133,7 @@ object Dialogs {
             b.tvWizardStep.text = context.getString(R.string.wizard_step_format, stepNum, totalSteps)
             b.tvWizardQuestion.setText(qRes)
             b.etWizardAmount.isVisible = true
+            AmountInputHelper.attach(b.etWizardAmount)
             b.etWizardAmount.hint = "${context.getString(R.string.bill_amount_hint)} (${chosenCurrency.symbol})"
             b.toggleWizardCurrency.isVisible = false
             b.toggleWizardCycle.isVisible = false
@@ -144,7 +145,7 @@ object Dialogs {
                 showBillStep(billIdx + 1)
             }
             b.btnWizardNext.setOnClickListener {
-                val amt = b.etWizardAmount.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
+                val amt = AmountInputHelper.parse(b.etWizardAmount.text?.toString()) ?: 0.0
                 if (amt > 0) {
                     store.addOrUpdateBill(
                         FixedBill(
@@ -237,12 +238,10 @@ object Dialogs {
         b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 1, totalSteps)
         b.tvWizardQuestion.setText(R.string.wizard_q_salary)
         b.etWizardAmount.isVisible = true
+        AmountInputHelper.attach(b.etWizardAmount)
         b.etWizardAmount.setHint(R.string.salary_amount_hint)
         if (store.salaryAmount > 0) {
-            b.etWizardAmount.setText(
-                if (store.salaryAmount % 1.0 == 0.0) store.salaryAmount.toLong().toString()
-                else store.salaryAmount.toString()
-            )
+            b.etWizardAmount.setText(AmountInputHelper.formatValue(store.salaryAmount))
         }
         b.toggleWizardCurrency.isVisible = true
         b.toggleWizardCurrency.check(
@@ -258,7 +257,7 @@ object Dialogs {
             onDone()
         }
         b.btnWizardNext.setOnClickListener {
-            val salary = b.etWizardAmount.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
+            val salary = AmountInputHelper.parse(b.etWizardAmount.text?.toString()) ?: 0.0
             chosenCurrency = currencyFromId(
                 b.toggleWizardCurrency.checkedButtonId,
                 R.id.btnWizUsd, R.id.btnWizEur, R.id.btnWizSyp, R.id.btnWizLbp
@@ -280,9 +279,10 @@ object Dialogs {
         b.toggleExpCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
         )
+        AmountInputHelper.attach(b.etExpenseAmount)
         b.btnExpCancel.setOnClickListener { dialog.dismiss() }
         b.btnExpSave.setOnClickListener {
-            val amount = b.etExpenseAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            val amount = AmountInputHelper.parse(b.etExpenseAmount.text?.toString())
             if (amount == null || amount <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -329,9 +329,10 @@ object Dialogs {
         b.toggleExpCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
         )
+        AmountInputHelper.attach(b.etExpenseAmount)
         b.btnExpCancel.setOnClickListener { dialog.dismiss() }
         b.btnExpSave.setOnClickListener {
-            val amount = b.etExpenseAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            val amount = AmountInputHelper.parse(b.etExpenseAmount.text?.toString())
             if (amount == null || amount <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -358,6 +359,7 @@ object Dialogs {
         b.toggleDebtCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnDebtUsd, R.id.btnDebtEur, R.id.btnDebtSyp, R.id.btnDebtLbp)
         )
+        AmountInputHelper.attach(b.etDebtAmount)
         b.btnDebtCancel.setOnClickListener { dialog.dismiss() }
         b.btnDebtSave.setOnClickListener {
             val person = b.etDebtPerson.text?.toString()?.trim().orEmpty()
@@ -365,7 +367,7 @@ object Dialogs {
                 Toast.makeText(context, R.string.invalid_name, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val amount = b.etDebtAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            val amount = AmountInputHelper.parse(b.etDebtAmount.text?.toString())
             if (amount == null || amount <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -403,6 +405,7 @@ object Dialogs {
         b.toggleBillCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnBillUsd, R.id.btnBillEur, R.id.btnBillSyp, R.id.btnBillLbp)
         )
+        AmountInputHelper.attach(b.etBillAmount)
         b.btnBillCancel.setOnClickListener { dialog.dismiss() }
         b.btnBillSave.setOnClickListener {
             val name = b.etBillName.text?.toString()?.trim().orEmpty()
@@ -410,7 +413,7 @@ object Dialogs {
                 Toast.makeText(context, R.string.invalid_name, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val amount = b.etBillAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            val amount = AmountInputHelper.parse(b.etBillAmount.text?.toString())
             if (amount == null || amount <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -442,15 +445,17 @@ object Dialogs {
         b.toggleUnifiedCurrency.check(
             currencyIdFor(store.unifiedCurrency, R.id.btnUniUsd, R.id.btnUniEur, R.id.btnUniSyp, R.id.btnUniLbp)
         )
+        AmountInputHelper.attach(b.etRateUsdLbp)
+        AmountInputHelper.attach(b.etRateUsdSyp)
         b.etRateEurUsd.setText(store.rateEurToUsd.toString())
-        b.etRateUsdLbp.setText(store.rateUsdToLbp.toLong().toString())
-        b.etRateUsdSyp.setText(store.rateUsdToSyp.toLong().toString())
+        b.etRateUsdLbp.setText(AmountInputHelper.formatValue(store.rateUsdToLbp))
+        b.etRateUsdSyp.setText(AmountInputHelper.formatValue(store.rateUsdToSyp))
 
         b.btnRatesCancel.setOnClickListener { dialog.dismiss() }
         b.btnRatesSave.setOnClickListener {
             val eurUsd = b.etRateEurUsd.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateEurToUsd
-            val usdLbp = b.etRateUsdLbp.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateUsdToLbp
-            val usdSyp = b.etRateUsdSyp.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateUsdToSyp
+            val usdLbp = AmountInputHelper.parse(b.etRateUsdLbp.text?.toString()) ?: store.rateUsdToLbp
+            val usdSyp = AmountInputHelper.parse(b.etRateUsdSyp.text?.toString()) ?: store.rateUsdToSyp
             store.unifiedCurrency = currencyFromId(
                 b.toggleUnifiedCurrency.checkedButtonId,
                 R.id.btnUniUsd, R.id.btnUniEur, R.id.btnUniSyp, R.id.btnUniLbp
@@ -475,6 +480,7 @@ object Dialogs {
         )
         b.toggleGoalDuration.check(R.id.btnDur1y)
 
+        AmountInputHelper.attach(b.etGoalTarget)
         b.btnGoalCancel.setOnClickListener { dialog.dismiss() }
         b.btnGoalSave.setOnClickListener {
             val name = b.etGoalName.text?.toString()?.trim().orEmpty()
@@ -482,7 +488,7 @@ object Dialogs {
                 Toast.makeText(context, R.string.invalid_name, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val target = b.etGoalTarget.text?.toString()?.trim()?.toDoubleOrNull()
+            val target = AmountInputHelper.parse(b.etGoalTarget.text?.toString())
             if (target == null || target <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -531,9 +537,10 @@ object Dialogs {
         b.toggleExpCurrency.isVisible = false
         b.catSection.isVisible = false
         b.etExpenseAmount.hint = "${context.getString(R.string.goal_add_saving_hint)} (${goal.currency.symbol})"
+        AmountInputHelper.attach(b.etExpenseAmount)
         b.btnExpCancel.setOnClickListener { dialog.dismiss() }
         b.btnExpSave.setOnClickListener {
-            val amt = b.etExpenseAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            val amt = AmountInputHelper.parse(b.etExpenseAmount.text?.toString())
             if (amt == null || amt <= 0) {
                 Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener

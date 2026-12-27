@@ -322,19 +322,20 @@ class DataStore(context: Context) {
         val baseIncome = if (payCycle == PayCycle.WEEKLY) salaryAmount * 4.0 else salaryAmount
         val monthPrefix = currentMonthKey()
         val extraTotal = getExtraIncomes()
-            .filter { it.currency == currency && it.dateKey.startsWith(monthPrefix) }
-            .sumOf { it.amount }
+            .filter { it.dateKey.startsWith(monthPrefix) }
+            .sumOf { convertAmount(it.amount, it.currency, currency) }
         val monthlyIncome = baseIncome + extraTotal
 
         val totalBills = getBills()
-            .filter { it.currency == currency }
-            .sumOf { it.amount }
+            .sumOf { convertAmount(it.amount, it.currency, currency) }
 
         val today = todayKey()
         val monthExpenses = getExpenses()
-            .filter { it.currency == currency && it.dateKey.startsWith(monthPrefix) }
-        val totalSpentMonth = monthExpenses.sumOf { it.amount }
-        val todaySpent = monthExpenses.filter { it.dateKey == today }.sumOf { it.amount }
+            .filter { it.dateKey.startsWith(monthPrefix) }
+        val totalSpentMonth = monthExpenses.sumOf { convertAmount(it.amount, it.currency, currency) }
+        val todaySpent = monthExpenses
+            .filter { it.dateKey == today }
+            .sumOf { convertAmount(it.amount, it.currency, currency) }
 
         val cal = Calendar.getInstance()
         val todayDay = cal.get(Calendar.DAY_OF_MONTH)
