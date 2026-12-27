@@ -18,25 +18,47 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
+            android:gravity="start"
             android:text="@string/app_name"
+            android:textAlignment="viewStart"
             android:textColor="@color/text_primary"
+            android:textDirection="locale"
             android:textSize="25sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvSalaryTier"
+        <LinearLayout
+            android:id="@+id/rankBadgePill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_hero_card"
-            android:paddingStart="12dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="5dp"
-            android:textColor="@color/primary"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivRankBadge"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/ranks_title" />
+
+            <TextView
+                android:id="@+id/tvSalaryTier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:maxLines="1"
+                android:textColor="@color/primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView

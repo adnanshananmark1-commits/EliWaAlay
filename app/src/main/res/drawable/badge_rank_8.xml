@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Rank 8: Gold Trophy Shield -->
+    <path android:fillColor="#92400E"
+        android:pathData="M24,3 L41,9 L41,23 C41,33.5 33.5,40.5 24,45 C14.5,40.5 7,33.5 7,23 L7,9 Z" />
+    <path android:fillColor="#D97706"
+        android:pathData="M24,7 L37.2,11.8 L37.2,22.8 C37.2,31.2 31.2,37 24,40.8 C16.8,37 10.8,31.2 10.8,22.8 L10.8,11.8 Z" />
+    <path android:fillColor="#FEF3C7"
+        android:pathData="M17,15 L31,15 L31,21 C31,25 28,28 24,28 C20,28 17,25 17,21 Z M22,28 L26,28 L26,32 L29,32 L29,34.5 L19,34.5 L19,32 L22,32 Z" />
+</vector>

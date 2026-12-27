@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Rank 1: Wilted Shield -->
+    <path android:fillColor="#9F1239"
+        android:pathData="M24,4 L39,10 L39,23 C39,33 32,40 24,44 C16,40 9,33 9,23 L9,10 Z" />
+    <path android:fillColor="#BE123C"
+        android:pathData="M24,7.5 L35.5,12.2 L35.5,22.8 C35.5,31 29.8,36.8 24,40.2 C18.2,36.8 12.5,31 12.5,22.8 L12.5,12.2 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFE4E6" android:strokeWidth="2.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,33 L24,20 M24,20 C24,16 28,14 30,17 C28,19 25,20 24,20 Z M24,24 C21,23 18,24 17,27 C19.5,27 22,26 24,24 Z" />
+</vector>

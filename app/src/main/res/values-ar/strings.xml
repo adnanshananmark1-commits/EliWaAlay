@@ -135,7 +135,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">Dinar v2.0.0</string>
+    <string name="version_label">Dinar v2.1.0</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">توفير تلقائي: %1$s / يوم</string>
     <string name="goal_auto_row_title">توفير: %1$s</string>
@@ -234,4 +234,13 @@
     <string name="rates_fetch_ok">تم تحديث أسعار الصرف</string>
     <string name="rates_fetch_fail">تعذّر التحديث، تأكّد من الإنترنت</string>
     <string name="rates_last_updated">آخر تحديث: %1$s</string>
+
+    <!-- Financial Ranks & Badges -->
+    <string name="ranks_title">الرتبة المالية</string>
+    <string name="ranks_view_all">الكل ‹</string>
+    <string name="ranks_income_note">التصنيف حسب الدخل الشهري (≈ %1$s / شهر)</string>
+    <string name="ranks_current_badge">رتبتك</string>
+    <string name="ranks_promoted_label">🎉 مبروك! ترقّيت إلى رتبة جديدة</string>
+    <string name="ranks_promoted_btn">يا سلام! ✨</string>
+    <string name="ranks_per_month">شهر</string>
 </resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Rank 2: Empty Coin Medal -->
+    <path android:fillColor="#57534E"
+        android:pathData="M24,5 A19,19 0 1,0 24,43 A19,19 0 1,0 24,5 Z" />
+    <path android:fillColor="#78716C"
+        android:pathData="M24,9 A15,15 0 1,0 24,39 A15,15 0 1,0 24,9 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#E7E5E4" android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M24,15 A9,9 0 1,0 24,33 A9,9 0 1,0 24,15 Z M24,19 L24,29 M20,24 L28,24" />
+</vector>

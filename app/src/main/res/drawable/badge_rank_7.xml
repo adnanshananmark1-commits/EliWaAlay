@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Rank 7: Royal Purple Crown Medal -->
+    <path android:fillColor="#5B21B6"
+        android:pathData="M24,4 A20,20 0 1,0 24,44 A20,20 0 1,0 24,4 Z" />
+    <path android:fillColor="#7C3AED"
+        android:pathData="M24,8 A16,16 0 1,0 24,40 A16,16 0 1,0 24,8 Z" />
+    <path android:fillColor="#FDE68A"
+        android:pathData="M14,29 L15.5,18.5 L20.5,23 L24,16 L27.5,23 L32.5,18.5 L34,29 Z M14,31 L34,31 L34,33.5 L14,33.5 Z" />
+</vector>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Rank 4: Slate-Silver Hexagon Emblem -->
+    <path android:fillColor="#334155"
+        android:pathData="M24,4 L41,14 L41,34 L24,44 L7,34 L7,14 Z" />
+    <path android:fillColor="#475569"
+        android:pathData="M24,8 L37.5,16 L37.5,32 L24,40 L10.5,32 L10.5,16 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#E2E8F0" android:strokeWidth="2.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M17,28 L22,23 L26,27 L32,19 M27.5,19 L32,19 L32,23.5" />
+</vector>

@@ -71,6 +71,10 @@ class DataStore(context: Context) {
         get() = prefs.getLong(KEY_LAST_RATES_UPDATE_TS, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_RATES_UPDATE_TS, value).apply()
 
+    var lastRankLevel: Int
+        get() = prefs.getInt(KEY_LAST_RANK_LEVEL, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_RANK_LEVEL, value).apply()
+
     fun convertAmount(amount: Double, from: Currency, to: Currency): Double {
         if (from == to) return amount
         val inUsd = when (from) {
@@ -642,6 +646,7 @@ class DataStore(context: Context) {
         private const val KEY_RATE_USD_SYP = "rate_usd_syp"
         private const val KEY_AUTO_RATES_ENABLED = "auto_rates_enabled"
         private const val KEY_LAST_RATES_UPDATE_TS = "last_rates_update_ts"
+        private const val KEY_LAST_RANK_LEVEL = "last_rank_level"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"
         private const val KEY_REMINDER_HOUR = "reminder_hour"

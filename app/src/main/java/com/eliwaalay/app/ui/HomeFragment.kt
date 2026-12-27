@@ -71,6 +71,9 @@ class HomeFragment : Fragment() {
         binding.btnViewAllExpenses.setOnClickListener {
             showAllExpensesDialog()
         }
+        binding.rankBadgePill.setOnClickListener {
+            RankDialogs.showAllRanks(requireContext())
+        }
 
         refresh()
     }
@@ -135,26 +138,31 @@ class HomeFragment : Fragment() {
 
         b.setupBanner.isVisible = store.salaryAmount <= 0.0
 
-        // Salary class tier badge (converted to USD monthly equivalent so it works for ALL currencies)
+        // Financial Rank Badge (computed strictly from monthly income converted to USD for ALL currencies)
         if (store.salaryAmount > 0.0) {
-            val baseMonthly = if (store.payCycle == PayCycle.WEEKLY) store.salaryAmount * 4.0 else store.salaryAmount
-            val monthlyUsd = store.convertAmount(baseMonthly, cur, Currency.USD)
-            val (tierRes, fgColorRes, bgColorRes) = when {
-                monthlyUsd < 400.0 -> Triple(R.string.tier_poor_pro_max, R.color.coral, R.color.coral_dim)
-                monthlyUsd < 500.0 -> Triple(R.string.tier_begging, R.color.primary, R.color.primary_dim)
-                monthlyUsd < 900.0 -> Triple(R.string.tier_working, R.color.tier_silver, R.color.tier_silver_bg)
-                else -> Triple(R.string.tier_bourgeois, R.color.tier_gold, R.color.tier_gold_bg)
-            }
-            b.tvSalaryTier.background = android.graphics.drawable.GradientDrawable().apply {
+            val (rank, _) = com.eliwaalay.app.data.RankSystem.getCurrentRank(store)
+            val isAr = RankDialogs.isArabic(ctx)
+            val isDark = RankDialogs.isDarkMode(ctx)
+            b.rankBadgePill.background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                cornerRadius = 16f * resources.displayMetrics.density
-                setColor(ContextCompat.getColor(ctx, bgColorRes))
+                cornerRadius = 18f * resources.displayMetrics.density
+                setColor(if (isDark) rank.bgDarkHex else rank.bgLightHex)
+                setStroke((1f * resources.displayMetrics.density).toInt(), rank.accentHex)
             }
-            b.tvSalaryTier.setTextColor(ContextCompat.getColor(ctx, fgColorRes))
-            b.tvSalaryTier.setText(tierRes)
-            b.tvSalaryTier.isVisible = true
+            b.ivRankBadge.setImageResource(rank.badgeRes)
+            b.tvSalaryTier.setTextColor(if (isDark) android.graphics.Color.WHITE else rank.accentHex)
+            b.tvSalaryTier.text = rank.title(isAr)
+            b.rankBadgePill.isVisible = true
+
+            val prev = store.lastRankLevel
+            if (prev in 1 until rank.level) {
+                store.lastRankLevel = rank.level
+                RankDialogs.showRankUpCelebration(ctx, rank)
+            } else if (prev != rank.level) {
+                store.lastRankLevel = rank.level
+            }
         } else {
-            b.tvSalaryTier.isVisible = false
+            b.rankBadgePill.isVisible = false
         }
 
         b.tvDaysLeft.text = getString(R.string.home_days_left_format, snap.daysLeftInMonth)

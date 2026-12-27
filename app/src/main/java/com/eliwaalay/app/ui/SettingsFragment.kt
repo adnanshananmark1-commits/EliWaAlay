@@ -95,6 +95,9 @@ class SettingsFragment : Fragment() {
         binding.btnEditBudget.setOnClickListener {
             Dialogs.showSetupWizard(requireContext(), salaryOnly = true) { refresh() }
         }
+        binding.cardRankProfile.setOnClickListener {
+            RankDialogs.showAllRanks(requireContext())
+        }
         binding.btnEditRates.setOnClickListener {
             Dialogs.showExchangeRates(requireContext()) { refresh() }
         }
@@ -197,6 +200,27 @@ class SettingsFragment : Fragment() {
         val cycleStr = getString(if (store.payCycle == PayCycle.WEEKLY) R.string.cycle_weekly else R.string.cycle_monthly)
         b.tvSalarySummary.text = "${MoneyFormatter.format(store.salaryAmount, store.salaryCurrency)} • $cycleStr"
         b.tvRatesSummary.text = "${store.unifiedCurrency.code}  •  1€ = ${store.rateEurToUsd}$  •  1$ = ${store.rateUsdToLbp.toLong()} ل.ل  •  1$ = ${store.rateUsdToSyp.toLong()} ل.س"
+
+        val ctx = requireContext()
+        val (rank, monthlyUsd) = com.eliwaalay.app.data.RankSystem.getCurrentRank(store)
+        val isAr = RankDialogs.isArabic(ctx)
+        val isDark = RankDialogs.isDarkMode(ctx)
+        b.ivSettingsRankBadge.setImageResource(rank.badgeRes)
+        b.tvSettingsRankTitle.text = "${rank.emoji} ${rank.title(isAr)}"
+        b.tvSettingsRankDesc.text = "«${rank.desc(isAr)}»"
+        b.tvSettingsRankMeta.text = "${rank.category(isAr)} • ${MoneyFormatter.formatWhole(monthlyUsd, com.eliwaalay.app.data.Currency.USD)} / ${getString(R.string.ranks_per_month)}"
+        b.tvSettingsRankMeta.setTextColor(if (isDark) 0xFFD4D4E0.toInt() else rank.accentHex)
+
+        if (store.salaryAmount > 0.0) {
+            val prev = store.lastRankLevel
+            if (prev in 1 until rank.level) {
+                store.lastRankLevel = rank.level
+                RankDialogs.showRankUpCelebration(ctx, rank)
+            } else if (prev != rank.level) {
+                store.lastRankLevel = rank.level
+            }
+        }
+
         suppress = true
         b.switchDailyReminder.isChecked = store.reminderEnabled
         suppress = false
