@@ -2,11 +2,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <!-- Rank 7: Royal Purple Crown Medal -->
+    <!-- Rank 7: Royal Purple Crown Emblem inside Unified Shield -->
     <path android:fillColor="#5B21B6"
-        android:pathData="M24,4 A20,20 0 1,0 24,44 A20,20 0 1,0 24,4 Z" />
+        android:pathData="M24,3 L40,9.5 L40,22.5 C40,33 33,40 24,45 C15,40 8,33 8,22.5 L8,9.5 Z" />
     <path android:fillColor="#7C3AED"
-        android:pathData="M24,8 A16,16 0 1,0 24,40 A16,16 0 1,0 24,8 Z" />
+        android:pathData="M24,7 L36.2,12 L36.2,22.5 C36.2,30.8 30.8,36.6 24,40.5 C17.2,36.6 11.8,30.8 11.8,22.5 L11.8,12 Z" />
     <path android:fillColor="#FDE68A"
-        android:pathData="M14,29 L15.5,18.5 L20.5,23 L24,16 L27.5,23 L32.5,18.5 L34,29 Z M14,31 L34,31 L34,33.5 L14,33.5 Z" />
+        android:pathData="M14.5,28 L16,17.5 L20.8,22 L24,15 L27.2,22 L32,17.5 L33.5,28 Z M14.5,30 L33.5,30 L33.5,32.5 L14.5,32.5 Z" />
 </vector>
