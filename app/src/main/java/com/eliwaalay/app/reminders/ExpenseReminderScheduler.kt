@@ -123,7 +123,8 @@ object ExpenseReminderScheduler {
         )
 
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_bills)
+            .setSmallIcon(R.drawable.ic_notif_dinar)
+            .setColor(0xFF009562.toInt())
             .setContentTitle(context.getString(R.string.notif_title))
             .setContentText(context.getString(R.string.notif_body))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_body)))
