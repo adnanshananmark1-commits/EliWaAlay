@@ -196,9 +196,23 @@ class HomeFragment : Fragment() {
             R.string.home_today_spent,
             MoneyFormatter.format(snap.todayExpenses + snap.dailyGoalReserve, cur)
         )
+        val totalSpentCombined = snap.totalMonthExpenses + snap.monthlyGoalReserve
         b.tvStatIncome.text = MoneyFormatter.format(snap.monthlyIncome, cur)
         b.tvStatBills.text = MoneyFormatter.format(snap.totalFixedBills, cur)
-        b.tvStatSpent.text = MoneyFormatter.format(snap.totalMonthExpenses + snap.monthlyGoalReserve, cur)
+        b.tvStatSpent.text = MoneyFormatter.format(totalSpentCombined, cur)
+
+        val isSypSalary = cur == Currency.SYP
+        b.tvStatIncomeUsd.isVisible = isSypSalary
+        b.tvStatBillsUsd.isVisible = isSypSalary
+        b.tvStatSpentUsd.isVisible = isSypSalary
+        if (isSypSalary) {
+            val incUsd = store.convertAmount(snap.monthlyIncome, Currency.SYP, Currency.USD)
+            val billsUsd = store.convertAmount(snap.totalFixedBills, Currency.SYP, Currency.USD)
+            val spentUsd = store.convertAmount(totalSpentCombined, Currency.SYP, Currency.USD)
+            b.tvStatIncomeUsd.text = "≈ ${MoneyFormatter.format(incUsd, Currency.USD)}"
+            b.tvStatBillsUsd.text = "≈ ${MoneyFormatter.format(billsUsd, Currency.USD)}"
+            b.tvStatSpentUsd.text = "≈ ${MoneyFormatter.format(spentUsd, Currency.USD)}"
+        }
 
         // Friendly warning + recalculated daily limit (90% spent takes priority)
         if (snap.isNinetyPercentSpent || snap.isOverspentToday || snap.isOverMonthlyBudget) {

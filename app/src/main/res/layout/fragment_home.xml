@@ -276,6 +276,18 @@
                             app:autoSizeMinTextSize="9sp"
                             app:autoSizeStepGranularity="0.5sp"
                             app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/tvStatIncomeUsd"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:textColor="@color/text_muted"
+                            android:textDirection="ltr"
+                            android:textSize="10.5sp"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -313,6 +325,18 @@
                             app:autoSizeMinTextSize="9sp"
                             app:autoSizeStepGranularity="0.5sp"
                             app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/tvStatBillsUsd"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:textColor="@color/text_muted"
+                            android:textDirection="ltr"
+                            android:textSize="10.5sp"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -350,6 +374,18 @@
                             app:autoSizeMinTextSize="9sp"
                             app:autoSizeStepGranularity="0.5sp"
                             app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/tvStatSpentUsd"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:textColor="@color/text_muted"
+                            android:textDirection="ltr"
+                            android:textSize="10.5sp"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

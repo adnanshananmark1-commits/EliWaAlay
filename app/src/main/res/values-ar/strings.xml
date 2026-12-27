@@ -135,7 +135,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">Dinar v2.2.4</string>
+    <string name="version_label">Dinar v2.2.5</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">توفير تلقائي: %1$s / يوم</string>
     <string name="goal_auto_row_title">توفير: %1$s</string>
