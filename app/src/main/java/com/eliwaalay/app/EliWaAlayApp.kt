@@ -13,6 +13,9 @@ class EliWaAlayApp : Application() {
         ExpenseReminderScheduler.createChannel(this)
         ExpenseReminderScheduler.schedule(this)
         com.eliwaalay.app.data.ExchangeRateFetcher.refreshIfDue(this)
+        runCatching {
+            com.google.firebase.analytics.FirebaseAnalytics.getInstance(this)
+        }
     }
 
     companion object {
