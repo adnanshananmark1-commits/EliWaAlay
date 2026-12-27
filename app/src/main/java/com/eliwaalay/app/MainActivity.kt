@@ -1,0 +1,127 @@
+package com.eliwaalay.app
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import com.eliwaalay.app.data.DataStore
+import com.eliwaalay.app.databinding.ActivityMainBinding
+import com.eliwaalay.app.reminders.ExpenseReminderScheduler
+import com.eliwaalay.app.ui.BillsFragment
+import com.eliwaalay.app.ui.DebtsFragment
+import com.eliwaalay.app.ui.Dialogs
+import com.eliwaalay.app.ui.HomeFragment
+import com.eliwaalay.app.ui.SettingsFragment
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var store: DataStore
+    private var activeTab = TAB_HOME
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        store = DataStore(this)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(sys.left, sys.top, sys.right, sys.bottom)
+            insets
+        }
+
+        binding.tabHome.setOnClickListener { switchTab(TAB_HOME) }
+        binding.tabDebts.setOnClickListener { switchTab(TAB_DEBTS) }
+        binding.tabBills.setOnClickListener { switchTab(TAB_BILLS) }
+        binding.tabSettings.setOnClickListener { switchTab(TAB_SETTINGS) }
+
+        if (savedInstanceState == null) {
+            switchTab(TAB_HOME)
+            if (!store.setupCompleted) {
+                binding.root.post {
+                    if (!isFinishing && !isDestroyed) {
+                        Dialogs.showSetupWizard(this) { refreshCurrent() }
+                    }
+                }
+            }
+        } else {
+            activeTab = savedInstanceState.getInt(KEY_TAB, TAB_HOME)
+            updateNavColors(activeTab)
+        }
+
+        handleReminderIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleReminderIntent(intent)
+    }
+
+    private fun handleReminderIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(ExpenseReminderScheduler.EXTRA_OPEN_ADD_EXPENSE, false) == true) {
+            intent.removeExtra(ExpenseReminderScheduler.EXTRA_OPEN_ADD_EXPENSE)
+            binding.root.post {
+                if (!isFinishing && !isDestroyed) {
+                    Dialogs.showAddExpense(this) { refreshCurrent() }
+                }
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_TAB, activeTab)
+    }
+
+    private fun switchTab(tab: Int) {
+        activeTab = tab
+        updateNavColors(tab)
+        val frag: Fragment = when (tab) {
+            TAB_DEBTS -> DebtsFragment()
+            TAB_BILLS -> BillsFragment()
+            TAB_SETTINGS -> SettingsFragment()
+            else -> HomeFragment()
+        }
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, frag)
+            .commit()
+    }
+
+    private fun refreshCurrent() {
+        val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+        if (current is HomeFragment) current.refresh()
+        if (current is BillsFragment) current.refresh()
+        if (current is DebtsFragment) current.refresh()
+        if (current is SettingsFragment) current.refresh()
+    }
+
+    private fun updateNavColors(tab: Int) {
+        val activeColor = ContextCompat.getColor(this, R.color.primary)
+        val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
+
+        fun apply(ic: ImageView, tv: TextView, selected: Boolean) {
+            val c = if (selected) activeColor else inactiveColor
+            ic.setColorFilter(c)
+            tv.setTextColor(c)
+        }
+
+        apply(binding.icTabHome, binding.tvTabHome, tab == TAB_HOME)
+        apply(binding.icTabDebts, binding.tvTabDebts, tab == TAB_DEBTS)
+        apply(binding.icTabBills, binding.tvTabBills, tab == TAB_BILLS)
+        apply(binding.icTabSettings, binding.tvTabSettings, tab == TAB_SETTINGS)
+    }
+
+    companion object {
+        private const val TAB_HOME = 0
+        private const val TAB_DEBTS = 1
+        private const val TAB_BILLS = 2
+        private const val TAB_SETTINGS = 3
+        private const val KEY_TAB = "active_tab"
+    }
+}

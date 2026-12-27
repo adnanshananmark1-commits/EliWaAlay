@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eli Wa Alay</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Budget</string>
+    <string name="nav_debts">Debts</string>
+    <string name="nav_bills">Bills</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Currencies -->
+    <string name="currency_usd">USD ($)</string>
+    <string name="currency_eur">EUR (€)</string>
+    <string name="currency_syp">SYP (ل.س)</string>
+    <string name="currency_lbp">LBP (ل.ل)</string>
+    <string name="currency_label">Currency</string>
+
+    <!-- Pay Cycle -->
+    <string name="cycle_monthly">Monthly</string>
+    <string name="cycle_weekly">Weekly</string>
+    <string name="cycle_label">Pay Schedule</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Let\'s set up your budget</string>
+    <string name="onboarding_subtitle">Tell us your income and fixed bills so we can show what\'s truly left for the month.</string>
+    <string name="salary_amount_hint">Enter salary amount</string>
+    <string name="salary_label">Your Salary / Income</string>
+    <string name="fixed_bills_step_title">Fixed Monthly Bills</string>
+    <string name="onboarding_start">Start Tracking</string>
+    <string name="onboarding_skip">Skip for now</string>
+    <string name="onboarding_next">Next</string>
+
+    <!-- Fixed Bill Templates -->
+    <string name="bill_rent">House Rent</string>
+    <string name="bill_internet">Internet Subscription</string>
+    <string name="bill_elec_sub">Generator / Private Electricity</string>
+    <string name="bill_elec_state">State Electricity</string>
+    <string name="bill_water_sub">Water Subscription</string>
+    <string name="bill_water_state">State Water</string>
+    <string name="bill_add_custom">Add Custom Bill</string>
+    <string name="bill_name_hint">Bill name (e.g. Gym, Phone)</string>
+    <string name="bill_amount_hint">Amount</string>
+    <string name="bill_paid_badge">Paid</string>
+    <string name="bill_total_label">Total Fixed Bills</string>
+    <string name="bill_empty">No fixed bills added yet</string>
+
+    <!-- Home / Budget Summary -->
+    <string name="home_remaining_label">Remaining This Month</string>
+    <string name="home_daily_budget_label">Daily Limit</string>
+    <string name="home_days_left_format">%1$d days left</string>
+    <string name="home_income_label">Monthly Income</string>
+    <string name="home_bills_label">Fixed Bills</string>
+    <string name="home_spent_label">Spent</string>
+    <string name="home_today_spent">Today: %1$s</string>
+    <string name="home_add_expense">Add Today\'s Expense</string>
+    <string name="home_recent_expenses">Recent Expenses</string>
+    <string name="home_no_expenses">No expenses logged yet. Tap + to add what you spent today!</string>
+    <string name="expense_title_hint">What did you pay for? (e.g. Coffee, Fuel)</string>
+    <string name="expense_amount_hint">Amount</string>
+    <string name="expense_added">Expense saved!</string>
+    <string name="expense_deleted">Expense deleted</string>
+    <string name="home_setup_banner">Set your salary &amp; fixed bills to calculate your daily limit</string>
+    <string name="home_setup_btn">Set up</string>
+    <string name="home_over_budget">Over budget this month</string>
+    <string name="home_overspent_warning">⚠️ Over today\'s limit! Ease up on spending so you don\'t go broke by month-end 😅</string>
+    <string name="home_recalc_limit">New daily limit for rest of month: %1$s / day</string>
+    <string name="home_add_income">Add Income</string>
+    <string name="income_title_hint">Income source (e.g. Freelance, Bonus)</string>
+    <string name="income_added">Extra income added!</string>
+
+    <!-- Debts (Eli Wa Alay) -->
+    <string name="debts_title">Owed &amp; Owing</string>
+    <string name="debts_owe_me">Owed to me</string>
+    <string name="debts_i_owe">I owe</string>
+    <string name="debts_net">Net</string>
+    <string name="debts_filter_all">All</string>
+    <string name="debts_search_hint">Search person…</string>
+    <string name="debts_add">Add Entry</string>
+    <string name="debts_empty">No entries yet. Track who owes you and who you owe.</string>
+    <string name="debt_person_hint">Person name</string>
+    <string name="debt_phone_hint">Phone (optional, for WhatsApp)</string>
+    <string name="debt_note_hint">Note (optional)</string>
+    <string name="debt_settle">Settle</string>
+    <string name="debt_settled">Settled</string>
+    <string name="debt_whatsapp">WhatsApp</string>
+    <string name="debt_whatsapp_msg_owe_me">Hi %1$s, friendly reminder from Eli Wa Alay: remaining balance owed to me is %2$s.</string>
+    <string name="debt_whatsapp_msg_i_owe">Hi %1$s, quick note from Eli Wa Alay: I currently owe you %2$s.</string>
+    <string name="debt_whatsapp_not_found">WhatsApp not installed — opening share menu</string>
+    <string name="debt_saved">Entry saved!</string>
+    <string name="debt_deleted">Entry deleted</string>
+
+    <!-- Reminders -->
+    <string name="notif_channel_name">Daily Expense Check-in</string>
+    <string name="notif_channel_desc">Reminds you at 8:00 PM to log what you spent today</string>
+    <string name="notif_title">What did you spend today? 💰</string>
+    <string name="notif_body">Log today\'s expenses so we know how much is left until month-end.</string>
+    <string name="reminder_enable_title">Daily 8:00 PM reminder</string>
+    <string name="reminder_enable_desc">Asks what you paid today to track your remaining balance</string>
+    <string name="reminder_time_title">Reminder time</string>
+    <string name="reminder_test_btn">Send Test Reminder</string>
+    <string name="reminder_test_sent">Test reminder sent</string>
+    <string name="notification_permission_needed">Allow notifications to receive your daily check-in.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_budget">Salary &amp; Pay Cycle</string>
+    <string name="btn_edit_budget">Edit Salary &amp; Schedule</string>
+    <string name="section_reminder">Daily Reminder</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="section_language">Language</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="section_backup">Backup &amp; Privacy</string>
+    <string name="backup_export">Export Backup</string>
+    <string name="backup_import">Import Backup</string>
+    <string name="backup_export_ok">Backup exported!</string>
+    <string name="backup_import_ok">Backup restored!</string>
+    <string name="backup_fail">Backup failed</string>
+    <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
+    <string name="btn_replay_setup">Re-run Setup Wizard</string>
+    <string name="version_label">Eli Wa Alay v1.0.0</string>
+    <string name="by_author">by Adnan Shanan</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="close">Close</string>
+    <string name="edit">Edit</string>
+    <string name="invalid_amount">Please enter a valid amount</string>
+    <string name="invalid_name">Please enter a name</string>
+</resources>

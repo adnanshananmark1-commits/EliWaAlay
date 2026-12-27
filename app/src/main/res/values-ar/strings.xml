@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إلي وعليّ</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الميزانية</string>
+    <string name="nav_debts">إلي وعليّ</string>
+    <string name="nav_bills">الفواتير</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Currencies -->
+    <string name="currency_usd">دولار ($)</string>
+    <string name="currency_eur">يورو (€)</string>
+    <string name="currency_syp">سوري (ل.س)</string>
+    <string name="currency_lbp">لبناني (ل.ل)</string>
+    <string name="currency_label">العملة</string>
+
+    <!-- Pay Cycle -->
+    <string name="cycle_monthly">شهري</string>
+    <string name="cycle_weekly">أسبوعي</string>
+    <string name="cycle_label">دورية القبض</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">خلّينا نضبط ميزانيتك</string>
+    <string name="onboarding_subtitle">حدّد راتبك وفواتيرك الثابتة لنحسبلك شو فعلياً بيبقى معك وكم المسموح تصرف يومياً.</string>
+    <string name="salary_amount_hint">أدخل قيمة الراتب</string>
+    <string name="salary_label">قيمة الراتب / الدخل</string>
+    <string name="fixed_bills_step_title">الفواتير الثابتة شهرياً</string>
+    <string name="onboarding_start">ابدأ الحساب</string>
+    <string name="onboarding_skip">تخطّي حالياً</string>
+    <string name="onboarding_next">التالي</string>
+
+    <!-- Fixed Bill Templates -->
+    <string name="bill_rent">إيجار بيت</string>
+    <string name="bill_internet">اشتراك نت</string>
+    <string name="bill_elec_sub">اشتراك كهربا</string>
+    <string name="bill_elec_state">كهربا دولة</string>
+    <string name="bill_water_sub">اشتراك مي</string>
+    <string name="bill_water_state">مية دولة</string>
+    <string name="bill_add_custom">إضافة فاتورة أخرى</string>
+    <string name="bill_name_hint">اسم الفاتورة (مثل: جيم، هاتف)</string>
+    <string name="bill_amount_hint">المبلغ</string>
+    <string name="bill_paid_badge">مدفوعة</string>
+    <string name="bill_total_label">مجموع الفواتير الثابتة</string>
+    <string name="bill_empty">ما في فواتير ثابتة بعد</string>
+
+    <!-- Home / Budget Summary -->
+    <string name="home_remaining_label">المتبقي معك لآخر الشهر</string>
+    <string name="home_daily_budget_label">المسموح صرفه يومياً</string>
+    <string name="home_days_left_format">باقي %1$d يوم بالشهر</string>
+    <string name="home_income_label">الدخل الشهري</string>
+    <string name="home_bills_label">الفواتير الثابتة</string>
+    <string name="home_spent_label">مصاريف اليوم/الشهر</string>
+    <string name="home_today_spent">مصروف اليوم: %1$s</string>
+    <string name="home_add_expense">سجّل شو دفعت اليوم</string>
+    <string name="home_recent_expenses">آخر المصاريف</string>
+    <string name="home_no_expenses">ما سجّلت مصاريف بعد. اضغط + وسجّل شو دفعت اليوم!</string>
+    <string name="expense_title_hint">شو دفعت؟ (مثل: قهوة، بنزين، أكل)</string>
+    <string name="expense_amount_hint">المبلغ</string>
+    <string name="expense_added">تم تسجيل المصروف!</string>
+    <string name="expense_deleted">تم حذف المصروف</string>
+    <string name="home_setup_banner">أضف راتبك وفواتيرك الثابتة لنحسبلك الحد اليومي للصرف</string>
+    <string name="home_setup_btn">إعداد الآن</string>
+    <string name="home_over_budget">تجاوزت الميزانية لهذا الشهر</string>
+    <string name="home_overspent_warning">⚠️ صرفت زيادة عن الحد اليومي! لازم تخفّف مصروفك حتى ما تشحد آخر الشهر 😅</string>
+    <string name="home_recalc_limit">الحد الجديد لباقي الشهر حتى تطلع راس براس: %1$s / يوم</string>
+    <string name="home_add_income">دخل إضافي</string>
+    <string name="income_title_hint">مصدر الدخل (مثل: شغل إضافي، مكافأة)</string>
+    <string name="income_added">تمت إضافة الدخل الإضافي!</string>
+
+    <!-- Debts (Eli Wa Alay) -->
+    <string name="debts_title">إلي وعليّ</string>
+    <string name="debts_owe_me">إلي</string>
+    <string name="debts_i_owe">عليّ</string>
+    <string name="debts_net">الصافي</string>
+    <string name="debts_filter_all">الكل</string>
+    <string name="debts_search_hint">ابحث بالاسم…</string>
+    <string name="debts_add">إضافة حركة</string>
+    <string name="debts_empty">لا توجد حركات بعد. سجّل مين إلك عنده مصاري ومين إله عندك.</string>
+    <string name="debt_person_hint">اسم الشخص</string>
+    <string name="debt_phone_hint">رقم الهاتف (اختياري للواتساب)</string>
+    <string name="debt_note_hint">ملاحظة (اختياري)</string>
+    <string name="debt_settle">تصفية</string>
+    <string name="debt_settled">خالص</string>
+    <string name="debt_whatsapp">واتساب</string>
+    <string name="debt_whatsapp_msg_owe_me">مرحباً %1$s، تذكير لطيف من تطبيق إلي وعليّ: الرصيد المتبقي إلي عندك هو %2$s.</string>
+    <string name="debt_whatsapp_msg_i_owe">مرحباً %1$s، ملاحظة من تطبيق إلي وعليّ: الرصيد المتبقي عليك عندي هو %2$s.</string>
+    <string name="debt_whatsapp_not_found">واتساب غير مثبت — جاري فتح المشاركة</string>
+    <string name="debt_saved">تم حفظ الحركة!</string>
+    <string name="debt_deleted">تم حذف الحركة</string>
+
+    <!-- Reminders -->
+    <string name="notif_channel_name">تذكير المصاريف اليومية</string>
+    <string name="notif_channel_desc">يذكّرك كل يوم الساعة 8 مساءً لتسجّل شو دفعت اليوم</string>
+    <string name="notif_title">شو دفعت اليوم؟ 💰</string>
+    <string name="notif_body">سجّل مصاريفك اليوم لنعرف شو بقي معك لآخر الشهر.</string>
+    <string name="reminder_enable_title">تذكير يومي الساعة 8 مساءً</string>
+    <string name="reminder_enable_desc">يسألك شو دفعت اليوم حتى تعرف شو بقي معك</string>
+    <string name="reminder_time_title">وقت التذكير</string>
+    <string name="reminder_test_btn">إرسال تذكير تجريبي</string>
+    <string name="reminder_test_sent">تم إرسال التذكير التجريبي</string>
+    <string name="notification_permission_needed">اسمح بالإشعارات لتصلك رسالة التذكير اليومية.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="section_budget">الراتب ودورية القبض</string>
+    <string name="btn_edit_budget">تعديل الراتب والقبض</string>
+    <string name="section_reminder">التذكير اليومي</string>
+    <string name="section_appearance">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="section_language">اللغة</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="section_backup">النسخة الاحتياطية والخصوصية</string>
+    <string name="backup_export">تصدير نسخة احتياطية</string>
+    <string name="backup_import">استيراد نسخة احتياطية</string>
+    <string name="backup_export_ok">تم تصدير النسخة الاحتياطية!</string>
+    <string name="backup_import_ok">تم استعادة البيانات بنجاح!</string>
+    <string name="backup_fail">فشلت العملية</string>
+    <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
+    <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
+    <string name="version_label">إلي وعليّ v1.0.0</string>
+    <string name="by_author">by Adnan Shanan</string>
+
+    <!-- Common -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="close">إغلاق</string>
+    <string name="edit">تعديل</string>
+    <string name="invalid_amount">الرجاء إدخال مبلغ صحيح</string>
+    <string name="invalid_name">الرجاء إدخال الاسم</string>
+</resources>

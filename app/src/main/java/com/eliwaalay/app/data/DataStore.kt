@@ -1,0 +1,371 @@
+package com.eliwaalay.app.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+
+class DataStore(context: Context) {
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    private val monthFmt = SimpleDateFormat("yyyy-MM", Locale.US)
+
+    fun todayKey(): String = dateFmt.format(Date())
+    fun currentMonthKey(): String = monthFmt.format(Date())
+
+    // --- Setup & Salary ---
+    var setupCompleted: Boolean
+        get() = prefs.getBoolean(KEY_SETUP_DONE, false)
+        set(value) = prefs.edit().putBoolean(KEY_SETUP_DONE, value).apply()
+
+    var salaryAmount: Double
+        get() = prefs.getString(KEY_SALARY_AMOUNT, "0")?.toDoubleOrNull() ?: 0.0
+        set(value) = prefs.edit().putString(KEY_SALARY_AMOUNT, value.toString()).apply()
+
+    var salaryCurrency: Currency
+        get() = Currency.fromCode(prefs.getString(KEY_SALARY_CURRENCY, Currency.USD.code))
+        set(value) = prefs.edit().putString(KEY_SALARY_CURRENCY, value.code).apply()
+
+    var payCycle: PayCycle
+        get() = PayCycle.fromKey(prefs.getString(KEY_PAY_CYCLE, PayCycle.MONTHLY.key))
+        set(value) = prefs.edit().putString(KEY_PAY_CYCLE, value.key).apply()
+
+    // --- Theme & Reminders ---
+    var themeMode: String
+        get() = prefs.getString(KEY_THEME, THEME_SYSTEM) ?: THEME_SYSTEM
+        set(value) = prefs.edit().putString(KEY_THEME, value).apply()
+
+    var reminderEnabled: Boolean
+        get() = prefs.getBoolean(KEY_REMINDER_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_REMINDER_ENABLED, value).apply()
+
+    var reminderHour: Int
+        get() = prefs.getInt(KEY_REMINDER_HOUR, 20).coerceIn(0, 23)
+        set(value) = prefs.edit().putInt(KEY_REMINDER_HOUR, value.coerceIn(0, 23)).apply()
+
+    var reminderMinute: Int
+        get() = prefs.getInt(KEY_REMINDER_MINUTE, 0).coerceIn(0, 59)
+        set(value) = prefs.edit().putInt(KEY_REMINDER_MINUTE, value.coerceIn(0, 59)).apply()
+
+    // --- Fixed Bills ---
+    fun getBills(): List<FixedBill> {
+        val raw = prefs.getString(KEY_BILLS, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                FixedBill(
+                    id = o.getString("id"),
+                    name = o.getString("name"),
+                    amount = o.optDouble("amount", 0.0),
+                    currency = Currency.fromCode(o.optString("currency")),
+                    paidThisMonth = o.optBoolean("paid", false)
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveBills(list: List<FixedBill>) {
+        val arr = JSONArray()
+        list.forEach { b ->
+            arr.put(JSONObject().apply {
+                put("id", b.id)
+                put("name", b.name)
+                put("amount", b.amount)
+                put("currency", b.currency.code)
+                put("paid", b.paidThisMonth)
+            })
+        }
+        prefs.edit().putString(KEY_BILLS, arr.toString()).apply()
+    }
+
+    fun addOrUpdateBill(bill: FixedBill) {
+        val current = getBills().filterNot { it.id == bill.id }.toMutableList()
+        current.add(bill)
+        saveBills(current)
+    }
+
+    fun deleteBill(id: String) {
+        saveBills(getBills().filterNot { it.id == id })
+    }
+
+    // --- Daily Expenses ---
+    fun getExpenses(): List<DailyExpense> {
+        val raw = prefs.getString(KEY_EXPENSES, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                DailyExpense(
+                    id = o.getString("id"),
+                    title = o.getString("title"),
+                    amount = o.optDouble("amount", 0.0),
+                    currency = Currency.fromCode(o.optString("currency")),
+                    dateKey = o.getString("dateKey"),
+                    timestamp = o.optLong("timestamp", 0L)
+                )
+            }.sortedByDescending { it.timestamp }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveExpenses(list: List<DailyExpense>) {
+        val arr = JSONArray()
+        list.forEach { e ->
+            arr.put(JSONObject().apply {
+                put("id", e.id)
+                put("title", e.title)
+                put("amount", e.amount)
+                put("currency", e.currency.code)
+                put("dateKey", e.dateKey)
+                put("timestamp", e.timestamp)
+            })
+        }
+        prefs.edit().putString(KEY_EXPENSES, arr.toString()).apply()
+    }
+
+    fun addExpense(title: String, amount: Double, currency: Currency): DailyExpense {
+        val entry = DailyExpense(
+            id = UUID.randomUUID().toString(),
+            title = title.trim(),
+            amount = amount,
+            currency = currency,
+            dateKey = todayKey(),
+            timestamp = System.currentTimeMillis()
+        )
+        val current = getExpenses().toMutableList()
+        current.add(0, entry)
+        saveExpenses(current)
+        return entry
+    }
+
+    fun deleteExpense(id: String) {
+        saveExpenses(getExpenses().filterNot { it.id == id })
+    }
+
+    // --- Debts (Eli Wa Alay) ---
+    fun getDebts(): List<DebtEntry> {
+        val raw = prefs.getString(KEY_DEBTS, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                DebtEntry(
+                    id = o.getString("id"),
+                    personName = o.getString("personName"),
+                    phone = o.optString("phone", ""),
+                    type = DebtType.fromKey(o.optString("type")),
+                    amount = o.optDouble("amount", 0.0),
+                    currency = Currency.fromCode(o.optString("currency")),
+                    note = o.optString("note", ""),
+                    dateKey = o.getString("dateKey"),
+                    settled = o.optBoolean("settled", false),
+                    timestamp = o.optLong("timestamp", 0L)
+                )
+            }.sortedByDescending { it.timestamp }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveDebts(list: List<DebtEntry>) {
+        val arr = JSONArray()
+        list.forEach { d ->
+            arr.put(JSONObject().apply {
+                put("id", d.id)
+                put("personName", d.personName)
+                put("phone", d.phone)
+                put("type", d.type.key)
+                put("amount", d.amount)
+                put("currency", d.currency.code)
+                put("note", d.note)
+                put("dateKey", d.dateKey)
+                put("settled", d.settled)
+                put("timestamp", d.timestamp)
+            })
+        }
+        prefs.edit().putString(KEY_DEBTS, arr.toString()).apply()
+    }
+
+    fun addDebt(entry: DebtEntry) {
+        val current = getDebts().toMutableList()
+        current.add(0, entry)
+        saveDebts(current)
+    }
+
+    fun toggleDebtSettled(id: String) {
+        saveDebts(getDebts().map { if (it.id == id) it.copy(settled = !it.settled) else it })
+    }
+
+    fun deleteDebt(id: String) {
+        saveDebts(getDebts().filterNot { it.id == id })
+    }
+
+    // --- Extra Income Sources ---
+    fun getExtraIncomes(): List<ExtraIncome> {
+        val raw = prefs.getString(KEY_EXTRA_INCOMES, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                ExtraIncome(
+                    id = o.getString("id"),
+                    title = o.getString("title"),
+                    amount = o.optDouble("amount", 0.0),
+                    currency = Currency.fromCode(o.optString("currency")),
+                    dateKey = o.getString("dateKey"),
+                    timestamp = o.optLong("timestamp", 0L)
+                )
+            }.sortedByDescending { it.timestamp }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveExtraIncomes(list: List<ExtraIncome>) {
+        val arr = JSONArray()
+        list.forEach { e ->
+            arr.put(JSONObject().apply {
+                put("id", e.id)
+                put("title", e.title)
+                put("amount", e.amount)
+                put("currency", e.currency.code)
+                put("dateKey", e.dateKey)
+                put("timestamp", e.timestamp)
+            })
+        }
+        prefs.edit().putString(KEY_EXTRA_INCOMES, arr.toString()).apply()
+    }
+
+    fun addExtraIncome(title: String, amount: Double, currency: Currency): ExtraIncome {
+        val entry = ExtraIncome(
+            id = UUID.randomUUID().toString(),
+            title = title.trim(),
+            amount = amount,
+            currency = currency,
+            dateKey = todayKey(),
+            timestamp = System.currentTimeMillis()
+        )
+        val current = getExtraIncomes().toMutableList()
+        current.add(0, entry)
+        saveExtraIncomes(current)
+        return entry
+    }
+
+    fun deleteExtraIncome(id: String) {
+        saveExtraIncomes(getExtraIncomes().filterNot { it.id == id })
+    }
+
+    // --- Budget Calculation (in Salary Currency) ---
+    fun calculateBudgetSnapshot(): BudgetSnapshot {
+        val currency = salaryCurrency
+        val baseIncome = if (payCycle == PayCycle.WEEKLY) salaryAmount * 4.0 else salaryAmount
+        val monthPrefix = currentMonthKey()
+        val extraTotal = getExtraIncomes()
+            .filter { it.currency == currency && it.dateKey.startsWith(monthPrefix) }
+            .sumOf { it.amount }
+        val monthlyIncome = baseIncome + extraTotal
+
+        val totalBills = getBills()
+            .filter { it.currency == currency }
+            .sumOf { it.amount }
+
+        val today = todayKey()
+        val monthExpenses = getExpenses()
+            .filter { it.currency == currency && it.dateKey.startsWith(monthPrefix) }
+        val totalSpentMonth = monthExpenses.sumOf { it.amount }
+        val todaySpent = monthExpenses.filter { it.dateKey == today }.sumOf { it.amount }
+
+        val cal = Calendar.getInstance()
+        val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
+        val maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val daysLeftInclusive = (maxDay - dayOfMonth + 1).coerceAtLeast(1)
+        val remainingDaysAfterToday = (maxDay - dayOfMonth).coerceAtLeast(1)
+
+        // Fair allowance at start of today (before today's spending)
+        val spentBeforeToday = totalSpentMonth - todaySpent
+        val remainingBeforeToday = monthlyIncome - totalBills - spentBeforeToday
+        val remainingNow = monthlyIncome - totalBills - totalSpentMonth
+
+        val dailyLimit = if (remainingBeforeToday > 0) remainingBeforeToday / daysLeftInclusive else 0.0
+        val newDailyLimit = if (remainingNow > 0) remainingNow / remainingDaysAfterToday else 0.0
+        val isOverspentToday = monthlyIncome > 0 && todaySpent > dailyLimit + 0.001
+        val isOverMonthly = monthlyIncome > 0 && remainingNow < 0
+
+        return BudgetSnapshot(
+            currency = currency,
+            monthlyIncome = monthlyIncome,
+            extraIncomeTotal = extraTotal,
+            totalFixedBills = totalBills,
+            totalMonthExpenses = totalSpentMonth,
+            todayExpenses = todaySpent,
+            remainingForMonth = remainingNow,
+            daysLeftInMonth = daysLeftInclusive,
+            dailyLimit = dailyLimit,
+            newDailyLimit = newDailyLimit,
+            isOverspentToday = isOverspentToday,
+            isOverMonthlyBudget = isOverMonthly
+        )
+    }
+
+    // --- JSON Backup Export / Import ---
+    fun exportBackupJson(): String {
+        return JSONObject().apply {
+            put("version", 2)
+            put("setupCompleted", setupCompleted)
+            put("salaryAmount", salaryAmount)
+            put("salaryCurrency", salaryCurrency.code)
+            put("payCycle", payCycle.key)
+            put("bills", JSONArray(prefs.getString(KEY_BILLS, "[]")))
+            put("expenses", JSONArray(prefs.getString(KEY_EXPENSES, "[]")))
+            put("extraIncomes", JSONArray(prefs.getString(KEY_EXTRA_INCOMES, "[]")))
+            put("debts", JSONArray(prefs.getString(KEY_DEBTS, "[]")))
+        }.toString(2)
+    }
+
+    fun importBackupJson(raw: String): Boolean {
+        return try {
+            val o = JSONObject(raw)
+            setupCompleted = o.optBoolean("setupCompleted", true)
+            salaryAmount = o.optDouble("salaryAmount", 0.0)
+            salaryCurrency = Currency.fromCode(o.optString("salaryCurrency"))
+            payCycle = PayCycle.fromKey(o.optString("payCycle"))
+            prefs.edit()
+                .putString(KEY_BILLS, o.optJSONArray("bills")?.toString() ?: "[]")
+                .putString(KEY_EXPENSES, o.optJSONArray("expenses")?.toString() ?: "[]")
+                .putString(KEY_EXTRA_INCOMES, o.optJSONArray("extraIncomes")?.toString() ?: "[]")
+                .putString(KEY_DEBTS, o.optJSONArray("debts")?.toString() ?: "[]")
+                .apply()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    companion object {
+        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = "light"
+        const val THEME_DARK = "dark"
+
+        private const val PREFS_NAME = "eliwaalay_store"
+        private const val KEY_SETUP_DONE = "setup_completed"
+        private const val KEY_SALARY_AMOUNT = "salary_amount"
+        private const val KEY_SALARY_CURRENCY = "salary_currency"
+        private const val KEY_PAY_CYCLE = "pay_cycle"
+        private const val KEY_THEME = "theme_mode"
+        private const val KEY_REMINDER_ENABLED = "reminder_enabled"
+        private const val KEY_REMINDER_HOUR = "reminder_hour"
+        private const val KEY_REMINDER_MINUTE = "reminder_minute"
+        private const val KEY_BILLS = "fixed_bills"
+        private const val KEY_EXPENSES = "daily_expenses"
+        private const val KEY_EXTRA_INCOMES = "extra_incomes"
+        private const val KEY_DEBTS = "debts"
+    }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme: Calm Flat 2D Financial Palette -->
+    <color name="bg_app">#F5F7F8</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_subtle">#EEF2F4</color>
+    <color name="divider">#E3E9EC</color>
+
+    <color name="primary">#0F766E</color>
+    <color name="primary_dim">#E0F2F1</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <color name="emerald">#059669</color>
+    <color name="emerald_dim">#DCFCE7</color>
+
+    <color name="coral">#DC2626</color>
+    <color name="coral_dim">#FEE2E2</color>
+
+    <color name="amber">#D97706</color>
+    <color name="amber_dim">#FEF3C7</color>
+
+    <color name="text_primary">#142026</color>
+    <color name="text_secondary">#61727C</color>
+    <color name="text_muted">#8A9AA3</color>
+</resources>
