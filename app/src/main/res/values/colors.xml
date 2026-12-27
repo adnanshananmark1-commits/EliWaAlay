@@ -28,4 +28,5 @@
     <color name="tier_gold_bg">#FEF3C7</color>
     <color name="tier_silver">#475569</color>
     <color name="tier_silver_bg">#E2E8F0</color>
+    <color name="dinar_icon_bg">#009562</color>
 </resources>

@@ -4,16 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimalist two-way financial arrows + coin emblem -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,24c16.57,0 30,13.43 30,30s-13.43,30 -30,30 -30,-13.43 -30,-30 13.43,-30 30,-30z"
-        android:fillAlpha="0.16" />
+    <!-- Minimalist Dinar (Đ) emblem centered inside the 108dp adaptive icon safe zone -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M38,47h30l-7,-7M70,61H40l7,7"
+        android:pathData="M43,33 L49,33 C63.5,33 74,41.8 74,54 C74,66.2 63.5,75 49,75 L43,75 C40.8,75 39,73.2 39,71 L39,37 C39,34.8 40.8,33 43,33 Z"
+        android:strokeWidth="5.8"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="5.2" />
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.5,54 L59.5,54"
+        android:strokeWidth="5.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
 </vector>

@@ -173,7 +173,7 @@ class SettingsFragment : Fragment() {
 
         binding.btnBackupExport.setOnClickListener {
             val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
-            exportLauncher.launch("EliWaAlay_Backup_$stamp.json")
+            exportLauncher.launch("Dinar_Backup_$stamp.json")
         }
         binding.btnBackupImport.setOnClickListener {
             importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
