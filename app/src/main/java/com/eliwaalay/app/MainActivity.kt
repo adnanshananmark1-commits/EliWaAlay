@@ -15,6 +15,7 @@ import com.eliwaalay.app.reminders.ExpenseReminderScheduler
 import com.eliwaalay.app.ui.BillsFragment
 import com.eliwaalay.app.ui.DebtsFragment
 import com.eliwaalay.app.ui.Dialogs
+import com.eliwaalay.app.ui.GoalsFragment
 import com.eliwaalay.app.ui.HomeFragment
 import com.eliwaalay.app.ui.SettingsFragment
 
@@ -36,8 +37,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        binding.tabHome.setOnClickListener { switchTab(TAB_HOME) }
         binding.tabDebts.setOnClickListener { switchTab(TAB_DEBTS) }
+        binding.tabSavings.setOnClickListener { switchTab(TAB_SAVINGS) }
+        binding.tabHome.setOnClickListener { switchTab(TAB_HOME) }
         binding.tabBills.setOnClickListener { switchTab(TAB_BILLS) }
         binding.tabSettings.setOnClickListener { switchTab(TAB_SETTINGS) }
 
@@ -80,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleReminderIntent(intent: Intent?) {
         if (intent?.getBooleanExtra(ExpenseReminderScheduler.EXTRA_OPEN_ADD_EXPENSE, false) == true) {
             intent.removeExtra(ExpenseReminderScheduler.EXTRA_OPEN_ADD_EXPENSE)
+            switchTab(TAB_HOME)
             binding.root.post {
                 if (!isFinishing && !isDestroyed) {
                     Dialogs.showAddExpense(this) { refreshCurrent() }
@@ -98,6 +101,7 @@ class MainActivity : AppCompatActivity() {
         updateNavColors(tab)
         val frag: Fragment = when (tab) {
             TAB_DEBTS -> DebtsFragment()
+            TAB_SAVINGS -> GoalsFragment()
             TAB_BILLS -> BillsFragment()
             TAB_SETTINGS -> SettingsFragment()
             else -> HomeFragment()
@@ -110,6 +114,7 @@ class MainActivity : AppCompatActivity() {
     private fun refreshCurrent() {
         val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
         if (current is HomeFragment) current.refresh()
+        if (current is GoalsFragment) current.refresh()
         if (current is BillsFragment) current.refresh()
         if (current is DebtsFragment) current.refresh()
         if (current is SettingsFragment) current.refresh()
@@ -125,17 +130,19 @@ class MainActivity : AppCompatActivity() {
             tv.setTextColor(c)
         }
 
-        apply(binding.icTabHome, binding.tvTabHome, tab == TAB_HOME)
         apply(binding.icTabDebts, binding.tvTabDebts, tab == TAB_DEBTS)
+        apply(binding.icTabSavings, binding.tvTabSavings, tab == TAB_SAVINGS)
+        apply(binding.icTabHome, binding.tvTabHome, tab == TAB_HOME)
         apply(binding.icTabBills, binding.tvTabBills, tab == TAB_BILLS)
         apply(binding.icTabSettings, binding.tvTabSettings, tab == TAB_SETTINGS)
     }
 
     companion object {
-        private const val TAB_HOME = 0
-        private const val TAB_DEBTS = 1
-        private const val TAB_BILLS = 2
-        private const val TAB_SETTINGS = 3
+        private const val TAB_DEBTS = 0
+        private const val TAB_SAVINGS = 1
+        private const val TAB_HOME = 2
+        private const val TAB_BILLS = 3
+        private const val TAB_SETTINGS = 4
         private const val KEY_TAB = "active_tab"
     }
 }

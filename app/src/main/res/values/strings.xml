@@ -5,6 +5,7 @@
     <!-- Navigation -->
     <string name="nav_home">Budget</string>
     <string name="nav_debts">Debts</string>
+    <string name="nav_savings">Savings</string>
     <string name="nav_bills">Bills</string>
     <string name="nav_settings">Settings</string>
 
@@ -134,7 +135,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.5.0</string>
+    <string name="version_label">Eli Wa Alay v1.6.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Exchange Rates & Unified Wealth -->

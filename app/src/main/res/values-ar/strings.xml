@@ -5,6 +5,7 @@
     <!-- Navigation -->
     <string name="nav_home">الميزانية</string>
     <string name="nav_debts">إلي وعليّ</string>
+    <string name="nav_savings">التوفير</string>
     <string name="nav_bills">الفواتير</string>
     <string name="nav_settings">الإعدادات</string>
 
@@ -134,7 +135,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.5.0</string>
+    <string name="version_label">إلي وعليّ v1.6.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Exchange Rates & Unified Wealth -->
