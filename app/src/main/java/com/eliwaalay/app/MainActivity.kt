@@ -179,46 +179,42 @@ class MainActivity : AppCompatActivity() {
         val activeColor = ContextCompat.getColor(this, R.color.primary)
         val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
 
-        fun apply(ic: ImageView, tv: TextView, selected: Boolean) {
+        fun apply(pill: android.view.View, ic: ImageView, selected: Boolean) {
             val c = if (selected) activeColor else inactiveColor
             ic.setColorFilter(c)
-            tv.setTextColor(c)
+            if (selected) {
+                pill.setBackgroundResource(R.drawable.bg_nav_active_pill)
+            } else {
+                pill.background = null
+            }
             if (animate) {
                 ic.animate().cancel()
                 if (selected) {
                     ic.scaleX = 0.85f
                     ic.scaleY = 0.85f
-                    ic.translationY = 4f
+                    pill.scaleX = 0.88f
+                    pill.scaleY = 0.88f
                     ic.animate()
-                        .scaleX(1.12f)
-                        .scaleY(1.12f)
-                        .translationY(-2f)
+                        .scaleX(1.1f)
+                        .scaleY(1.1f)
                         .setDuration(140)
                         .withEndAction {
-                            ic.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .translationY(0f)
-                                .setDuration(120)
-                                .start()
+                            ic.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
                         }
                         .start()
+                    pill.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
                 } else {
-                    ic.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .translationY(0f)
-                        .setDuration(120)
-                        .start()
+                    ic.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    pill.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
                 }
             }
         }
 
-        apply(binding.icTabDebts, binding.tvTabDebts, tab == TAB_DEBTS)
-        apply(binding.icTabSavings, binding.tvTabSavings, tab == TAB_SAVINGS)
-        apply(binding.icTabHome, binding.tvTabHome, tab == TAB_HOME)
-        apply(binding.icTabBills, binding.tvTabBills, tab == TAB_BILLS)
-        apply(binding.icTabSettings, binding.tvTabSettings, tab == TAB_SETTINGS)
+        apply(binding.pillTabDebts, binding.icTabDebts, tab == TAB_DEBTS)
+        apply(binding.pillTabSavings, binding.icTabSavings, tab == TAB_SAVINGS)
+        apply(binding.pillTabHome, binding.icTabHome, tab == TAB_HOME)
+        apply(binding.pillTabBills, binding.icTabBills, tab == TAB_BILLS)
+        apply(binding.pillTabSettings, binding.icTabSettings, tab == TAB_SETTINGS)
     }
 
     companion object {

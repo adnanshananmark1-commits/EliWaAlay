@@ -12,167 +12,147 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Bottom Navigation Bar (Flat 2D, 5 tabs with Budget centered) -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider" />
-
+    <!-- Floating Pill Bottom Navigation Bar (Icons only, WhatsApp-style capsule) -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="66dp"
-        android:background="@color/surface_card"
+        android:layout_height="62dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_floating_nav"
         android:baselineAligned="false"
+        android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
 
         <!-- 1. Debts (إلي وعليّ) -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/tabDebts"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackgroundBorderless">
 
-            <ImageView
-                android:id="@+id/icTabDebts"
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:contentDescription="@string/nav_debts"
-                android:src="@drawable/ic_debts"
-                app:tint="@color/text_secondary" />
+            <FrameLayout
+                android:id="@+id/pillTabDebts"
+                android:layout_width="54dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center">
 
-            <TextView
-                android:id="@+id/tvTabDebts"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="@string/nav_debts"
-                android:textColor="@color/text_secondary"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/icTabDebts"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_debts"
+                    android:src="@drawable/ic_debts"
+                    app:tint="@color/text_secondary" />
+            </FrameLayout>
+        </FrameLayout>
 
         <!-- 2. Savings (التوفير) -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/tabSavings"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackgroundBorderless">
 
-            <ImageView
-                android:id="@+id/icTabSavings"
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:contentDescription="@string/nav_savings"
-                android:src="@drawable/ic_savings"
-                app:tint="@color/text_secondary" />
+            <FrameLayout
+                android:id="@+id/pillTabSavings"
+                android:layout_width="54dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center">
 
-            <TextView
-                android:id="@+id/tvTabSavings"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="@string/nav_savings"
-                android:textColor="@color/text_secondary"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/icTabSavings"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_savings"
+                    android:src="@drawable/ic_savings"
+                    app:tint="@color/text_secondary" />
+            </FrameLayout>
+        </FrameLayout>
 
         <!-- 3. Budget / Home (الميزانية — EXACT CENTER, default launch tab) -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/tabHome"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackgroundBorderless">
 
-            <ImageView
-                android:id="@+id/icTabHome"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="@string/nav_home"
-                android:src="@drawable/ic_home"
-                app:tint="@color/primary" />
+            <FrameLayout
+                android:id="@+id/pillTabHome"
+                android:layout_width="54dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_nav_active_pill">
 
-            <TextView
-                android:id="@+id/tvTabHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="@string/nav_home"
-                android:textColor="@color/primary"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/icTabHome"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_home"
+                    android:src="@drawable/ic_home"
+                    app:tint="@color/primary" />
+            </FrameLayout>
+        </FrameLayout>
 
         <!-- 4. Fixed Bills (الفواتير) -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/tabBills"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackgroundBorderless">
 
-            <ImageView
-                android:id="@+id/icTabBills"
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:contentDescription="@string/nav_bills"
-                android:src="@drawable/ic_bills"
-                app:tint="@color/text_secondary" />
+            <FrameLayout
+                android:id="@+id/pillTabBills"
+                android:layout_width="54dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center">
 
-            <TextView
-                android:id="@+id/tvTabBills"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="@string/nav_bills"
-                android:textColor="@color/text_secondary"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/icTabBills"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_bills"
+                    android:src="@drawable/ic_bills"
+                    app:tint="@color/text_secondary" />
+            </FrameLayout>
+        </FrameLayout>
 
         <!-- 5. Settings (الإعدادات) -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/tabSettings"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackgroundBorderless">
 
-            <ImageView
-                android:id="@+id/icTabSettings"
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:contentDescription="@string/nav_settings"
-                android:src="@drawable/ic_settings"
-                app:tint="@color/text_secondary" />
+            <FrameLayout
+                android:id="@+id/pillTabSettings"
+                android:layout_width="54dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center">
 
-            <TextView
-                android:id="@+id/tvTabSettings"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="@string/nav_settings"
-                android:textColor="@color/text_secondary"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/icTabSettings"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_settings"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/text_secondary" />
+            </FrameLayout>
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
