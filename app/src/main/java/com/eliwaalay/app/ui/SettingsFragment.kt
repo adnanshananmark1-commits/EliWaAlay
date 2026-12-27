@@ -182,6 +182,9 @@ class SettingsFragment : Fragment() {
             importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
         }
 
+        binding.btnShareApk.setOnClickListener { shareInstalledApk() }
+        binding.btnShareLink.setOnClickListener { shareDownloadLink() }
+
         binding.btnInstagram.setOnClickListener {
             runCatching {
                 val intent = android.content.Intent(
@@ -231,8 +234,52 @@ class SettingsFragment : Fragment() {
         _binding?.tvReminderTime?.text = String.format(Locale.US, "%02d:%02d", store.reminderHour, store.reminderMinute)
     }
 
+    private fun shareInstalledApk() {
+        val ctx = requireContext()
+        runCatching {
+            val source = java.io.File(ctx.applicationInfo.sourceDir)
+            val shareDir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
+            val dest = java.io.File(shareDir, "Dinar.apk")
+            source.copyTo(dest, overwrite = true)
+
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                ctx,
+                "${ctx.packageName}.fileprovider",
+                dest
+            )
+            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "application/vnd.android.package-archive"
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_apk_caption))
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(android.content.Intent.createChooser(sendIntent, getString(R.string.section_share)))
+        }.onFailure {
+            Toast.makeText(ctx, R.string.share_fail, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun shareDownloadLink() {
+        val ctx = requireContext()
+        val msg = getString(R.string.share_link_message, SHARE_DOWNLOAD_URL)
+        val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, msg)
+        }
+        runCatching {
+            startActivity(android.content.Intent.createChooser(sendIntent, getString(R.string.section_share)))
+        }.onFailure {
+            Toast.makeText(ctx, R.string.share_fail, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        private const val SHARE_DOWNLOAD_URL =
+            "https://github.com/adnanshananmark1-commits/EliWaAlay/raw/main/Dinar-v2.2.2.apk"
     }
 }

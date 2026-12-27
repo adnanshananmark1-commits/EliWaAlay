@@ -135,7 +135,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Dinar v2.2.1</string>
+    <string name="version_label">Dinar v2.2.2</string>
     <string name="by_author">by Adnan Shanan</string>
     <string name="home_goal_reserve_line">Auto saved: %1$s / day</string>
     <string name="goal_auto_row_title">Saving: %1$s</string>
@@ -243,4 +243,13 @@
     <string name="ranks_promoted_label">🎉 Congrats! You ranked up</string>
     <string name="ranks_promoted_btn">Awesome! ✨</string>
     <string name="ranks_per_month">mo</string>
+
+    <!-- Share App -->
+    <string name="section_share">Share App</string>
+    <string name="share_app_desc">Share Dinar with friends directly as an APK file or download link.</string>
+    <string name="share_apk_btn">Send APK</string>
+    <string name="share_link_btn">Share Link</string>
+    <string name="share_apk_caption">Try Dinar to track your daily spending and budget!</string>
+    <string name="share_link_message">Try Dinar to track your daily budget, spending, debts, and live exchange rates:\n%1$s</string>
+    <string name="share_fail">Could not share</string>
 </resources>
