@@ -157,13 +157,34 @@ class HomeFragment : Fragment() {
         }
 
         b.tvDaysLeft.text = getString(R.string.home_days_left_format, snap.daysLeftInMonth)
-        b.tvRemainingAmount.text = MoneyFormatter.format(snap.remainingForMonth, cur)
-        b.tvRemainingAmount.setTextColor(
-            ContextCompat.getColor(
-                ctx,
-                if (snap.isOverMonthlyBudget) R.color.coral else R.color.text_primary
-            )
+        val rawRem = MoneyFormatter.format(snap.remainingForMonth, cur)
+        val remTextColor = ContextCompat.getColor(
+            ctx,
+            if (snap.isOverMonthlyBudget) R.color.coral else R.color.text_primary
         )
+        val sym = cur.symbol
+        val symStart = rawRem.indexOf(sym)
+        if (symStart >= 0) {
+            val ssb = android.text.SpannableStringBuilder(rawRem)
+            ssb.setSpan(
+                android.text.style.RelativeSizeSpan(0.38f),
+                symStart,
+                symStart + sym.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            ssb.setSpan(
+                android.text.style.ForegroundColorSpan(
+                    ContextCompat.getColor(ctx, R.color.text_secondary)
+                ),
+                symStart,
+                symStart + sym.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            b.tvRemainingAmount.text = ssb
+        } else {
+            b.tvRemainingAmount.text = rawRem
+        }
+        b.tvRemainingAmount.setTextColor(remTextColor)
 
         val displayedDailyLimit = if (snap.todayExpenses <= 0.001) snap.dailyLimit else snap.newDailyLimit
         b.tvDailyLimit.text = "${getString(R.string.home_daily_budget_label)}: ${MoneyFormatter.formatWhole(displayedDailyLimit, cur)}"
