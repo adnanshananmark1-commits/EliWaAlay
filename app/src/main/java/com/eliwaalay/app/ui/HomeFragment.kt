@@ -135,13 +135,14 @@ class HomeFragment : Fragment() {
 
         b.setupBanner.isVisible = store.salaryAmount <= 0.0
 
-        // Salary class tier badge (for USD / EUR monthly equivalent)
-        if (store.salaryAmount > 0.0 && (cur == Currency.USD || cur == Currency.EUR)) {
+        // Salary class tier badge (converted to USD monthly equivalent so it works for ALL currencies)
+        if (store.salaryAmount > 0.0) {
             val baseMonthly = if (store.payCycle == PayCycle.WEEKLY) store.salaryAmount * 4.0 else store.salaryAmount
+            val monthlyUsd = store.convertAmount(baseMonthly, cur, Currency.USD)
             val (tierRes, fgColorRes, bgColorRes) = when {
-                baseMonthly < 400.0 -> Triple(R.string.tier_poor_pro_max, R.color.coral, R.color.coral_dim)
-                baseMonthly < 500.0 -> Triple(R.string.tier_begging, R.color.primary, R.color.primary_dim)
-                baseMonthly < 900.0 -> Triple(R.string.tier_working, R.color.tier_silver, R.color.tier_silver_bg)
+                monthlyUsd < 400.0 -> Triple(R.string.tier_poor_pro_max, R.color.coral, R.color.coral_dim)
+                monthlyUsd < 500.0 -> Triple(R.string.tier_begging, R.color.primary, R.color.primary_dim)
+                monthlyUsd < 900.0 -> Triple(R.string.tier_working, R.color.tier_silver, R.color.tier_silver_bg)
                 else -> Triple(R.string.tier_bourgeois, R.color.tier_gold, R.color.tier_gold_bg)
             }
             b.tvSalaryTier.background = android.graphics.drawable.GradientDrawable().apply {
