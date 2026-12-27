@@ -80,9 +80,9 @@ object Dialogs {
      * 6. Water subscription (skip allowed)
      * 7. State water (skip allowed)
      */
-    fun showSetupWizard(context: Context, onDone: () -> Unit) {
+    fun showSetupWizard(context: Context, salaryOnly: Boolean = false, onDone: () -> Unit) {
         val store = DataStore(context)
-        val totalSteps = 6
+        val totalSteps = if (salaryOnly) 2 else 6
 
         val billSteps = listOf(
             Triple("tpl_rent", R.string.wizard_q_rent, R.string.bill_rent),
@@ -162,6 +162,14 @@ object Dialogs {
             dialog.show()
         }
 
+        fun afterSalaryFlow() {
+            if (salaryOnly) {
+                onDone()
+            } else {
+                showBillStep(0)
+            }
+        }
+
         fun showPaydayStep() {
             val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
             val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
@@ -176,18 +184,18 @@ object Dialogs {
             b.toggleWizardCurrency.isVisible = false
             b.toggleWizardCycle.isVisible = false
             b.btnWizardSkip.isVisible = true
-            b.btnWizardNext.setText(R.string.onboarding_next)
+            b.btnWizardNext.setText(if (salaryOnly) R.string.save else R.string.onboarding_next)
 
             b.btnWizardSkip.setOnClickListener {
                 store.paydayDay = 1
                 dialog.dismiss()
-                showBillStep(0)
+                afterSalaryFlow()
             }
             b.btnWizardNext.setOnClickListener {
                 val day = b.etWizardAmount.text?.toString()?.trim()?.toIntOrNull() ?: 1
                 store.paydayDay = day.coerceIn(1, 31)
                 dialog.dismiss()
-                showBillStep(0)
+                afterSalaryFlow()
             }
             dialog.show()
         }
@@ -213,7 +221,7 @@ object Dialogs {
                 store.payCycle = if (isWeekly) PayCycle.WEEKLY else PayCycle.MONTHLY
                 dialog.dismiss()
                 if (isWeekly) {
-                    showBillStep(0)
+                    afterSalaryFlow()
                 } else {
                     showPaydayStep()
                 }

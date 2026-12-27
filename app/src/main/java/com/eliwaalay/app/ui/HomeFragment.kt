@@ -57,12 +57,19 @@ class HomeFragment : Fragment() {
         // Salary class tier badge (for USD / EUR monthly equivalent)
         if (store.salaryAmount > 0.0 && (cur == com.eliwaalay.app.data.Currency.USD || cur == com.eliwaalay.app.data.Currency.EUR)) {
             val baseMonthly = if (store.payCycle == com.eliwaalay.app.data.PayCycle.WEEKLY) store.salaryAmount * 4.0 else store.salaryAmount
-            val tierRes = when {
-                baseMonthly < 400.0 -> R.string.tier_poor_pro_max
-                baseMonthly < 500.0 -> R.string.tier_begging
-                baseMonthly < 900.0 -> R.string.tier_working
-                else -> R.string.tier_bourgeois
+            val (tierRes, fgColorRes, bgColorRes) = when {
+                baseMonthly < 400.0 -> Triple(R.string.tier_poor_pro_max, R.color.coral, R.color.coral_dim)
+                baseMonthly < 500.0 -> Triple(R.string.tier_begging, R.color.primary, R.color.primary_dim)
+                baseMonthly < 900.0 -> Triple(R.string.tier_working, R.color.tier_silver, R.color.tier_silver_bg)
+                else -> Triple(R.string.tier_bourgeois, R.color.tier_gold, R.color.tier_gold_bg)
             }
+            val pill = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 16f * resources.displayMetrics.density
+                setColor(ContextCompat.getColor(ctx, bgColorRes))
+            }
+            b.tvSalaryTier.background = pill
+            b.tvSalaryTier.setTextColor(ContextCompat.getColor(ctx, fgColorRes))
             b.tvSalaryTier.setText(tierRes)
             b.tvSalaryTier.isVisible = true
         } else {
@@ -102,46 +109,114 @@ class HomeFragment : Fragment() {
             b.warningBanner.isVisible = false
         }
 
-        // Combined recent expenses & extra incomes (sorted newest first)
+        // Group expenses & extra incomes separately by day (newest day first)
         data class RowItem(
             val id: String,
             val title: String,
-            val subtitle: String,
+            val dateKey: String,
+            val amount: Double,
+            val currency: com.eliwaalay.app.data.Currency,
             val amountStr: String,
             val isIncome: Boolean,
             val ts: Long
         )
 
         val rows = mutableListOf<RowItem>()
-        store.getExpenses().take(20).forEach { e ->
-            rows.add(RowItem(e.id, e.title, e.dateKey, "-" + MoneyFormatter.format(e.amount, e.currency), false, e.timestamp))
+        store.getExpenses().forEach { e ->
+            rows.add(RowItem(e.id, e.title, e.dateKey, e.amount, e.currency, "-" + MoneyFormatter.format(e.amount, e.currency), false, e.timestamp))
         }
-        store.getExtraIncomes().take(10).forEach { i ->
-            rows.add(RowItem(i.id, i.title, i.dateKey, "+" + MoneyFormatter.format(i.amount, i.currency), true, i.timestamp))
+        store.getExtraIncomes().forEach { i ->
+            rows.add(RowItem(i.id, i.title, i.dateKey, i.amount, i.currency, "+" + MoneyFormatter.format(i.amount, i.currency), true, i.timestamp))
         }
-        val sorted = rows.sortedByDescending { it.ts }
+
+        val todayKey = store.todayKey()
+        val yestCal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -1) }
+        val yesterdayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(yestCal.time)
+
+        // Highest & lowest spend day table (in salary currency)
+        val totalsByDay = store.getExpenses()
+            .filter { it.currency == cur }
+            .groupBy { it.dateKey }
+            .mapValues { (_, list) -> list.sumOf { it.amount } }
+        if (totalsByDay.isNotEmpty()) {
+            val highest = totalsByDay.maxByOrNull { it.value }!!
+            val lowest = totalsByDay.minByOrNull { it.value }!!
+            fun friendlyDay(key: String) = when (key) {
+                todayKey -> getString(R.string.label_today)
+                yesterdayKey -> getString(R.string.label_yesterday)
+                else -> key
+            }
+            b.spendStatsCard.isVisible = true
+            b.tvHighestDayDate.text = friendlyDay(highest.key)
+            b.tvHighestDayAmount.text = MoneyFormatter.format(highest.value, cur)
+            b.tvLowestDayDate.text = friendlyDay(lowest.key)
+            b.tvLowestDayAmount.text = MoneyFormatter.format(lowest.value, cur)
+        } else {
+            b.spendStatsCard.isVisible = false
+        }
+
+        val grouped = rows.sortedByDescending { it.ts }.groupBy { it.dateKey }
+            .toSortedMap(compareByDescending { it })
 
         b.recentExpensesContainer.removeAllViews()
-        b.tvNoExpenses.isVisible = sorted.isEmpty()
+        b.tvNoExpenses.isVisible = grouped.isEmpty()
         val inflater = LayoutInflater.from(ctx)
-        sorted.forEach { item ->
-            val row = ItemExpenseBinding.inflate(inflater, b.recentExpensesContainer, false)
-            row.tvItemTitle.text = item.title
-            row.tvItemSubtitle.text = item.subtitle
-            row.tvItemAmount.text = item.amountStr
-            row.tvItemAmount.setTextColor(
-                ContextCompat.getColor(ctx, if (item.isIncome) R.color.emerald else R.color.coral)
-            )
-            row.btnItemDelete.setOnClickListener {
-                if (item.isIncome) {
-                    store.deleteExtraIncome(item.id)
-                } else {
-                    store.deleteExpense(item.id)
-                    Toast.makeText(ctx, R.string.expense_deleted, Toast.LENGTH_SHORT).show()
-                }
-                refresh()
+        val dp = resources.displayMetrics.density
+
+        grouped.forEach { (dateKey, dayItems) ->
+            val headerRow = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding((4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt())
             }
-            b.recentExpensesContainer.addView(row.root)
+            val dateLabel = when (dateKey) {
+                todayKey -> "${getString(R.string.label_today)} • $dateKey"
+                yesterdayKey -> "${getString(R.string.label_yesterday)} • $dateKey"
+                else -> dateKey
+            }
+            val tvDate = android.widget.TextView(ctx).apply {
+                text = dateLabel
+                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+                textSize = 12.5f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            headerRow.addView(tvDate)
+
+            // Show daily expense totals grouped per currency
+            val dayTotals = dayItems.filter { !it.isIncome }
+                .groupBy { it.currency }
+                .map { (c, list) -> "-" + MoneyFormatter.format(list.sumOf { it.amount }, c) }
+            if (dayTotals.isNotEmpty()) {
+                val tvTotal = android.widget.TextView(ctx).apply {
+                    text = dayTotals.joinToString(" • ")
+                    setTextColor(ContextCompat.getColor(ctx, R.color.coral))
+                    textSize = 12f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+                headerRow.addView(tvTotal)
+            }
+            b.recentExpensesContainer.addView(headerRow)
+
+            dayItems.forEach { item ->
+                val row = ItemExpenseBinding.inflate(inflater, b.recentExpensesContainer, false)
+                row.tvItemTitle.text = item.title
+                row.tvItemSubtitle.text = item.dateKey
+                row.tvItemAmount.text = item.amountStr
+                row.tvItemAmount.setTextColor(
+                    ContextCompat.getColor(ctx, if (item.isIncome) R.color.emerald else R.color.coral)
+                )
+                row.btnItemDelete.setOnClickListener {
+                    if (item.isIncome) {
+                        store.deleteExtraIncome(item.id)
+                    } else {
+                        store.deleteExpense(item.id)
+                        Toast.makeText(ctx, R.string.expense_deleted, Toast.LENGTH_SHORT).show()
+                    }
+                    refresh()
+                }
+                b.recentExpensesContainer.addView(row.root)
+            }
         }
     }
 

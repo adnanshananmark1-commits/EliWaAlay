@@ -93,7 +93,7 @@ class SettingsFragment : Fragment() {
         store = DataStore(requireContext())
 
         binding.btnEditBudget.setOnClickListener {
-            Dialogs.showSetupWizard(requireContext()) { refresh() }
+            Dialogs.showSetupWizard(requireContext(), salaryOnly = true) { refresh() }
         }
 
         binding.switchDailyReminder.setOnCheckedChangeListener { _, isChecked ->

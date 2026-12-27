@@ -54,6 +54,11 @@
     <string name="home_today_spent">مصروف اليوم: %1$s</string>
     <string name="home_add_expense">سجّل شو دفعت اليوم</string>
     <string name="home_recent_expenses">آخر المصاريف</string>
+    <string name="label_today">اليوم</string>
+    <string name="label_yesterday">أمس</string>
+    <string name="stats_table_title">ملخص أيام الصرف</string>
+    <string name="stats_highest_day">أكثر يوم صرفاً</string>
+    <string name="stats_lowest_day">أقل يوم صرفاً</string>
     <string name="home_no_expenses">ما سجّلت مصاريف بعد. اضغط + وسجّل شو دفعت اليوم!</string>
     <string name="expense_title_hint">شو دفعت؟ (مثل: قهوة، بنزين، أكل)</string>
     <string name="expense_amount_hint">المبلغ</string>
@@ -71,8 +76,8 @@
     <string name="income_added">تمت إضافة الدخل الإضافي!</string>
 
     <!-- Salary Tiers -->
-    <string name="tier_poor_pro_max">فقير برو ماكس</string>
-    <string name="tier_begging">راتب بدل شحادة</string>
+    <string name="tier_poor_pro_max">طبقة مهروسة</string>
+    <string name="tier_begging">طبقة متوسطة</string>
     <string name="tier_working">طبقة كادحة</string>
     <string name="tier_bourgeois">طبقة برجوازية</string>
 
@@ -129,7 +134,7 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.3.0</string>
+    <string name="version_label">إلي وعليّ v1.4.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Step-by-step Wizard -->

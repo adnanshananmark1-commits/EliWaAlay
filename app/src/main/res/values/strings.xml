@@ -54,6 +54,11 @@
     <string name="home_today_spent">Today: %1$s</string>
     <string name="home_add_expense">Add Today\'s Expense</string>
     <string name="home_recent_expenses">Recent Expenses</string>
+    <string name="label_today">Today</string>
+    <string name="label_yesterday">Yesterday</string>
+    <string name="stats_table_title">Spending Days Summary</string>
+    <string name="stats_highest_day">Highest spend day</string>
+    <string name="stats_lowest_day">Lowest spend day</string>
     <string name="home_no_expenses">No expenses logged yet. Tap + to add what you spent today!</string>
     <string name="expense_title_hint">What did you pay for? (e.g. Coffee, Fuel)</string>
     <string name="expense_amount_hint">Amount</string>
@@ -71,8 +76,8 @@
     <string name="income_added">Extra income added!</string>
 
     <!-- Salary Tiers -->
-    <string name="tier_poor_pro_max">Broke Pro Max</string>
-    <string name="tier_begging">Survival Salary</string>
+    <string name="tier_poor_pro_max">Crushed Class</string>
+    <string name="tier_begging">Middle Class</string>
     <string name="tier_working">Working Class</string>
     <string name="tier_bourgeois">Bourgeois Class</string>
 
@@ -129,7 +134,7 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.3.0</string>
+    <string name="version_label">Eli Wa Alay v1.4.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Step-by-step Wizard -->

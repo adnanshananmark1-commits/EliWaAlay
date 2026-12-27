@@ -22,4 +22,10 @@
     <color name="text_primary">#DCE3E8</color>
     <color name="text_secondary">#9AA8B2</color>
     <color name="text_muted">#6E7D87</color>
+
+    <!-- Salary Tier Badge Colors (soft for night reading) -->
+    <color name="tier_gold">#E2BE74</color>
+    <color name="tier_gold_bg">#312A1B</color>
+    <color name="tier_silver">#C2CDD6</color>
+    <color name="tier_silver_bg">#252F38</color>
 </resources>
