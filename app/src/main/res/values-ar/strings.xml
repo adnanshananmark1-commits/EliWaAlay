@@ -135,8 +135,9 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.6.0</string>
+    <string name="version_label">إلي وعليّ v1.7.0</string>
     <string name="by_author">by Adnan Shanan</string>
+    <string name="home_goal_reserve_line">توفير تلقائي محجوز: %1$s / يوم  •  %2$s محجوز للدورة الحالية</string>
 
     <!-- Exchange Rates & Unified Wealth -->
     <string name="section_exchange_rates">سعر الصرف اليدوي</string>

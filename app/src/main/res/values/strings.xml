@@ -135,8 +135,9 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.6.0</string>
+    <string name="version_label">Eli Wa Alay v1.7.0</string>
     <string name="by_author">by Adnan Shanan</string>
+    <string name="home_goal_reserve_line">Auto savings reserved: %1$s / day  •  %2$s this cycle</string>
 
     <!-- Exchange Rates & Unified Wealth -->
     <string name="section_exchange_rates">Manual Exchange Rates</string>

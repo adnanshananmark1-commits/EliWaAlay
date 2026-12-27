@@ -368,16 +368,26 @@ class DataStore(context: Context) {
         }
         val remainingDaysAfterToday = (daysLeftInclusive - 1).coerceAtLeast(1)
 
+        // Automatically reserve active savings goals' daily share as part of committed expenses
+        val activeGoals = getGoals().filter { it.remaining > 0.001 }
+        val dailyGoalReserve = activeGoals.sumOf { g ->
+            convertAmount(g.neededPerDay, g.currency, currency)
+        }
+        val monthlyGoalReserve = activeGoals.sumOf { g ->
+            val reserved = minOf(g.remaining, g.neededPerDay * daysLeftInclusive)
+            convertAmount(reserved, g.currency, currency)
+        }
+
         // Fair allowance at start of today (before today's spending)
         val spentBeforeToday = totalSpentMonth - todaySpent
-        val remainingBeforeToday = monthlyIncome - totalBills - spentBeforeToday
-        val remainingNow = monthlyIncome - totalBills - totalSpentMonth
+        val remainingBeforeToday = monthlyIncome - totalBills - monthlyGoalReserve - spentBeforeToday
+        val remainingNow = monthlyIncome - totalBills - monthlyGoalReserve - totalSpentMonth
 
         val dailyLimit = if (remainingBeforeToday > 0) remainingBeforeToday / daysLeftInclusive else 0.0
         val newDailyLimit = if (remainingNow > 0) remainingNow / remainingDaysAfterToday else 0.0
         val isOverspentToday = monthlyIncome > 0 && todaySpent > dailyLimit + 0.001
         val isOverMonthly = monthlyIncome > 0 && remainingNow < 0
-        val totalCommitted = totalBills + totalSpentMonth
+        val totalCommitted = totalBills + monthlyGoalReserve + totalSpentMonth
         val isNinetyPercentSpent = monthlyIncome > 0 &&
             remainingDaysAfterToday >= 1 &&
             totalCommitted >= monthlyIncome * 0.90 &&
@@ -389,6 +399,8 @@ class DataStore(context: Context) {
             extraIncomeTotal = extraTotal,
             totalFixedBills = totalBills,
             totalMonthExpenses = totalSpentMonth,
+            dailyGoalReserve = dailyGoalReserve,
+            monthlyGoalReserve = monthlyGoalReserve,
             todayExpenses = todaySpent,
             remainingForMonth = remainingNow,
             daysLeftInMonth = daysLeftInclusive,

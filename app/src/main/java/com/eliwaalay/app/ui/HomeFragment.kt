@@ -85,11 +85,22 @@ class HomeFragment : Fragment() {
             )
         )
 
-        b.tvDailyLimit.text = MoneyFormatter.format(snap.newDailyLimit, cur)
+        val displayedDailyLimit = if (snap.todayExpenses <= 0.001) snap.dailyLimit else snap.newDailyLimit
+        b.tvDailyLimit.text = MoneyFormatter.format(displayedDailyLimit, cur)
         b.tvTodaySpent.text = getString(R.string.home_today_spent, MoneyFormatter.format(snap.todayExpenses, cur))
         b.tvStatIncome.text = MoneyFormatter.format(snap.monthlyIncome, cur)
         b.tvStatBills.text = MoneyFormatter.format(snap.totalFixedBills, cur)
         b.tvStatSpent.text = MoneyFormatter.format(snap.totalMonthExpenses, cur)
+        if (snap.dailyGoalReserve > 0.001) {
+            b.tvGoalReserveLine.isVisible = true
+            b.tvGoalReserveLine.text = getString(
+                R.string.home_goal_reserve_line,
+                MoneyFormatter.format(snap.dailyGoalReserve, cur),
+                MoneyFormatter.format(snap.monthlyGoalReserve, cur)
+            )
+        } else {
+            b.tvGoalReserveLine.isVisible = false
+        }
 
         // Show friendly warning + recalculated daily limit (90% spent takes priority!)
         if (snap.isNinetyPercentSpent || snap.isOverspentToday || snap.isOverMonthlyBudget) {

@@ -104,7 +104,11 @@ data class SavingsGoal(
     val progressPercent: Int get() = if (targetAmount > 0) ((savedAmount / targetAmount) * 100.0).toInt().coerceIn(0, 100) else 0
     val neededPerDay: Double get() = remaining / targetDays.coerceAtLeast(1)
     val neededPerWeek: Double get() = neededPerDay * 7.0
-    val neededPerMonth: Double get() = neededPerDay * 30.0
+    val neededPerMonth: Double
+        get() {
+            val daysInMonth = java.util.Calendar.getInstance().getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+            return minOf(remaining, neededPerDay * daysInMonth)
+        }
 }
 
 data class UnifiedTotals(
@@ -134,6 +138,8 @@ data class BudgetSnapshot(
     val extraIncomeTotal: Double,
     val totalFixedBills: Double,
     val totalMonthExpenses: Double,
+    val dailyGoalReserve: Double,
+    val monthlyGoalReserve: Double,
     val todayExpenses: Double,
     val remainingForMonth: Double,
     val daysLeftInMonth: Int,

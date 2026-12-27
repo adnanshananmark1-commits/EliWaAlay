@@ -492,16 +492,28 @@ object Dialogs {
                 R.id.btnGoalUsd, R.id.btnGoalEur, R.id.btnGoalSyp, R.id.btnGoalLbp
             )
             val customMonths = b.etGoalCustomMonths.text?.toString()?.trim()?.toIntOrNull()
-            val targetDays = if (customMonths != null && customMonths > 0) {
-                customMonths * 30
+            val months = if (customMonths != null && customMonths > 0) {
+                customMonths
             } else {
                 when (b.toggleGoalDuration.checkedButtonId) {
-                    R.id.btnDur1m -> 30
-                    R.id.btnDur3m -> 90
-                    R.id.btnDur6m -> 180
-                    else -> 365
+                    R.id.btnDur1m -> 1
+                    R.id.btnDur3m -> 3
+                    R.id.btnDur6m -> 6
+                    else -> 12
                 }
             }
+            val startCal = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.HOUR_OF_DAY, 0)
+                set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val endCal = (startCal.clone() as java.util.Calendar).apply {
+                add(java.util.Calendar.MONTH, months)
+            }
+            val targetDays = ((endCal.timeInMillis - startCal.timeInMillis) / (24L * 60 * 60 * 1000L))
+                .toInt()
+                .coerceAtLeast(1)
             store.addGoal(name, target, cur, targetDays)
             Toast.makeText(context, R.string.goal_saved_ok, Toast.LENGTH_SHORT).show()
             dialog.dismiss()
