@@ -6,7 +6,9 @@ import android.content.Intent
 
 class ExpenseReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        ExpenseReminderScheduler.showNotification(context)
+        if (ExpenseReminderScheduler.shouldSendNow(context)) {
+            ExpenseReminderScheduler.showNotification(context)
+        }
         ExpenseReminderScheduler.schedule(context, forceNextDay = true)
     }
 }

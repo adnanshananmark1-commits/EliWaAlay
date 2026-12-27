@@ -86,6 +86,21 @@ object ExpenseReminderScheduler {
         alarmManager.cancel(pi)
     }
 
+    /**
+     * Returns true only when reminders are enabled AND no expense was logged
+     * within the 2 hours leading up to the reminder time.
+     */
+    fun shouldSendNow(context: Context): Boolean {
+        val store = DataStore(context)
+        if (!store.reminderEnabled) return false
+        val now = System.currentTimeMillis()
+        val twoHoursMs = 2L * 60L * 60L * 1000L
+        val hasRecentExpense = store.getExpenses().any { exp ->
+            exp.timestamp in (now - twoHoursMs)..now
+        }
+        return !hasRecentExpense
+    }
+
     fun showNotification(context: Context) {
         createChannel(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

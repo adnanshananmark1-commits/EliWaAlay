@@ -25,6 +25,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var store: DataStore
     private var activeTab = TAB_HOME
 
+    private val notifPermLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            ExpenseReminderScheduler.schedule(this)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -66,12 +74,34 @@ class MainActivity : AppCompatActivity() {
             store.pendingSetupWizard = false
             binding.root.post {
                 if (!isFinishing && !isDestroyed) {
-                    Dialogs.showSetupWizard(this) { refreshCurrent() }
+                    Dialogs.showSetupWizard(this) {
+                        refreshCurrent()
+                        ensureNotificationPermissionIfNeeded()
+                    }
                 }
             }
+        } else {
+            ensureNotificationPermissionIfNeeded()
         }
 
         handleReminderIntent(intent)
+    }
+
+    private fun ensureNotificationPermissionIfNeeded() {
+        if (!store.reminderEnabled) return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notifPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                ExpenseReminderScheduler.schedule(this)
+            }
+        } else {
+            ExpenseReminderScheduler.schedule(this)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
