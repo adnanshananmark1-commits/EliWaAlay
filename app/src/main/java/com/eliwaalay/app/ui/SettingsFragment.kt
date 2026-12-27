@@ -236,50 +236,54 @@ class SettingsFragment : Fragment() {
     private fun showShareOptionsDialog() {
         val ctx = requireContext()
         val msg = getString(R.string.share_link_message, SHARE_DOWNLOAD_URL)
-        val options = arrayOf(
-            getString(R.string.share_opt_whatsapp),
-            getString(R.string.share_opt_telegram),
-            getString(R.string.share_opt_sms),
-            getString(R.string.share_opt_copy)
-        )
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
-            .setTitle(R.string.section_share)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> shareToPackage(msg, listOf("com.whatsapp", "com.whatsapp.w4b"))
-                    1 -> shareToPackage(msg, listOf("org.telegram.messenger", "org.thunderdog.challegram"))
-                    2 -> shareToSms(msg)
-                    3 -> copyShareText(msg)
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(ctx)
+        val view = layoutInflater.inflate(R.layout.dialog_share_sheet, null)
+        sheet.setContentView(view)
+        // Transparent outer frame so rounded top corners of bg_bottom_sheet show cleanly
+        (view.parent as? android.view.View)?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+        view.findViewById<android.view.View>(R.id.btnSheetWhatsApp).setOnClickListener {
+            sheet.dismiss()
+            shareToPackage(msg, listOf("com.whatsapp", "com.whatsapp.w4b"))
+        }
+        view.findViewById<android.view.View>(R.id.btnSheetTelegram).setOnClickListener {
+            sheet.dismiss()
+            shareToPackage(msg, listOf("org.telegram.messenger", "org.thunderdog.challegram"))
+        }
+        view.findViewById<android.view.View>(R.id.btnSheetSms).setOnClickListener {
+            sheet.dismiss()
+            shareToSms(msg)
+        }
+        view.findViewById<android.view.View>(R.id.btnSheetCopy).setOnClickListener {
+            sheet.dismiss()
+            copyShareText(msg)
+        }
+        sheet.show()
     }
 
     private fun shareToPackage(msg: String, packages: List<String>) {
         val ctx = requireContext()
-        val pm = ctx.packageManager
-        val targetPkg = packages.firstOrNull { pkg ->
-            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
+        for (pkg in packages) {
+            val direct = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(android.content.Intent.EXTRA_TEXT, msg)
+                setPackage(pkg)
+            }
+            val started = runCatching { startActivity(direct) }.isSuccess
+            if (started) return
         }
-        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        val fallback = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(android.content.Intent.EXTRA_TEXT, msg)
-            if (targetPkg != null) setPackage(targetPkg)
         }
         runCatching {
-            if (targetPkg != null) {
-                startActivity(intent)
-            } else {
-                startActivity(android.content.Intent.createChooser(intent, getString(R.string.section_share)))
-            }
+            startActivity(android.content.Intent.createChooser(fallback, getString(R.string.section_share)))
         }.onFailure {
             Toast.makeText(ctx, R.string.share_fail, Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun shareToSms(msg: String) {
-        val ctx = requireContext()
         val smsIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
             data = Uri.parse("smsto:")
             putExtra("sms_body", msg)
