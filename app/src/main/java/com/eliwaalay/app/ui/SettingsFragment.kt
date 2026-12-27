@@ -95,6 +95,9 @@ class SettingsFragment : Fragment() {
         binding.btnEditBudget.setOnClickListener {
             Dialogs.showSetupWizard(requireContext(), salaryOnly = true) { refresh() }
         }
+        binding.btnEditRates.setOnClickListener {
+            Dialogs.showExchangeRates(requireContext()) { refresh() }
+        }
 
         binding.switchDailyReminder.setOnCheckedChangeListener { _, isChecked ->
             if (suppress) return@setOnCheckedChangeListener
@@ -183,6 +186,7 @@ class SettingsFragment : Fragment() {
         val b = _binding ?: return
         val cycleStr = getString(if (store.payCycle == PayCycle.WEEKLY) R.string.cycle_weekly else R.string.cycle_monthly)
         b.tvSalarySummary.text = "${MoneyFormatter.format(store.salaryAmount, store.salaryCurrency)} • $cycleStr"
+        b.tvRatesSummary.text = "${store.unifiedCurrency.code}  •  1€ = ${store.rateEurToUsd}$  •  1$ = ${store.rateUsdToLbp.toLong()} ل.ل  •  1$ = ${store.rateUsdToSyp.toLong()} ل.س"
         suppress = true
         b.switchDailyReminder.isChecked = store.reminderEnabled
         suppress = false

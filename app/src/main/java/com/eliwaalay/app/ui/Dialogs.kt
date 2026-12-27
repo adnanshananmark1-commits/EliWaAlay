@@ -275,6 +275,8 @@ object Dialogs {
         val store = DataStore(context)
         val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
+        b.catSection.isVisible = true
+        b.toggleExpCategory.check(R.id.btnCatFood)
         b.toggleExpCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
         )
@@ -291,7 +293,16 @@ object Dialogs {
                 b.toggleExpCurrency.checkedButtonId,
                 R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp
             )
-            store.addExpense(title, amount, cur)
+            val cat = when (b.toggleExpCategory.checkedButtonId) {
+                R.id.btnCatFood -> com.eliwaalay.app.data.ExpenseCategory.FOOD
+                R.id.btnCatTransport -> com.eliwaalay.app.data.ExpenseCategory.TRANSPORT
+                R.id.btnCatShopping -> com.eliwaalay.app.data.ExpenseCategory.SHOPPING
+                R.id.btnCatBills -> com.eliwaalay.app.data.ExpenseCategory.BILLS
+                R.id.btnCatHealth -> com.eliwaalay.app.data.ExpenseCategory.HEALTH
+                R.id.btnCatFun -> com.eliwaalay.app.data.ExpenseCategory.FUN
+                else -> com.eliwaalay.app.data.ExpenseCategory.OTHER
+            }
+            store.addExpense(title, amount, cur, cat)
             val snap = store.calculateBudgetSnapshot()
             if (cur == snap.currency && snap.isNinetyPercentSpent) {
                 Toast.makeText(context, R.string.home_ninety_percent_warning, Toast.LENGTH_LONG).show()
@@ -313,6 +324,7 @@ object Dialogs {
         val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
         b.tvDialogTitle.setText(R.string.income_dialog_title)
+        b.catSection.isVisible = false
         b.etExpenseTitle.setHint(R.string.income_title_hint)
         b.toggleExpCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
@@ -416,6 +428,105 @@ object Dialogs {
                     paidThisMonth = false
                 )
             )
+            dialog.dismiss()
+            onSaved()
+        }
+        dialog.show()
+    }
+
+    fun showExchangeRates(context: Context, onSaved: () -> Unit) {
+        val store = DataStore(context)
+        val b = com.eliwaalay.app.databinding.DialogExchangeRatesBinding.inflate(LayoutInflater.from(context))
+        val dialog = makeDialog(context, b.root as ViewGroup, 0.94)
+
+        b.toggleUnifiedCurrency.check(
+            currencyIdFor(store.unifiedCurrency, R.id.btnUniUsd, R.id.btnUniEur, R.id.btnUniSyp, R.id.btnUniLbp)
+        )
+        b.etRateEurUsd.setText(store.rateEurToUsd.toString())
+        b.etRateUsdLbp.setText(store.rateUsdToLbp.toLong().toString())
+        b.etRateUsdSyp.setText(store.rateUsdToSyp.toLong().toString())
+
+        b.btnRatesCancel.setOnClickListener { dialog.dismiss() }
+        b.btnRatesSave.setOnClickListener {
+            val eurUsd = b.etRateEurUsd.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateEurToUsd
+            val usdLbp = b.etRateUsdLbp.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateUsdToLbp
+            val usdSyp = b.etRateUsdSyp.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateUsdToSyp
+            store.unifiedCurrency = currencyFromId(
+                b.toggleUnifiedCurrency.checkedButtonId,
+                R.id.btnUniUsd, R.id.btnUniEur, R.id.btnUniSyp, R.id.btnUniLbp
+            )
+            store.rateEurToUsd = eurUsd
+            store.rateUsdToLbp = usdLbp
+            store.rateUsdToSyp = usdSyp
+            Toast.makeText(context, R.string.rates_saved, Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+            onSaved()
+        }
+        dialog.show()
+    }
+
+    fun showAddGoal(context: Context, onSaved: () -> Unit) {
+        val store = DataStore(context)
+        val b = com.eliwaalay.app.databinding.DialogAddGoalBinding.inflate(LayoutInflater.from(context))
+        val dialog = makeDialog(context, b.root as ViewGroup, 0.94)
+
+        b.toggleGoalCurrency.check(
+            currencyIdFor(store.salaryCurrency, R.id.btnGoalUsd, R.id.btnGoalEur, R.id.btnGoalSyp, R.id.btnGoalLbp)
+        )
+        b.toggleGoalDuration.check(R.id.btnDur1y)
+
+        b.btnGoalCancel.setOnClickListener { dialog.dismiss() }
+        b.btnGoalSave.setOnClickListener {
+            val name = b.etGoalName.text?.toString()?.trim().orEmpty()
+            if (name.isEmpty()) {
+                Toast.makeText(context, R.string.invalid_name, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val target = b.etGoalTarget.text?.toString()?.trim()?.toDoubleOrNull()
+            if (target == null || target <= 0) {
+                Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val cur = currencyFromId(
+                b.toggleGoalCurrency.checkedButtonId,
+                R.id.btnGoalUsd, R.id.btnGoalEur, R.id.btnGoalSyp, R.id.btnGoalLbp
+            )
+            val customMonths = b.etGoalCustomMonths.text?.toString()?.trim()?.toIntOrNull()
+            val targetDays = if (customMonths != null && customMonths > 0) {
+                customMonths * 30
+            } else {
+                when (b.toggleGoalDuration.checkedButtonId) {
+                    R.id.btnDur1m -> 30
+                    R.id.btnDur3m -> 90
+                    R.id.btnDur6m -> 180
+                    else -> 365
+                }
+            }
+            store.addGoal(name, target, cur, targetDays)
+            Toast.makeText(context, R.string.goal_saved_ok, Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+            onSaved()
+        }
+        dialog.show()
+    }
+
+    fun showAddGoalSaving(context: Context, goal: com.eliwaalay.app.data.SavingsGoal, onSaved: () -> Unit) {
+        val store = DataStore(context)
+        val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
+        val dialog = makeDialog(context, b.root as ViewGroup)
+        b.tvDialogTitle.text = "${context.getString(R.string.goal_add_saving)} • ${goal.name}"
+        b.etExpenseTitle.isVisible = false
+        b.toggleExpCurrency.isVisible = false
+        b.catSection.isVisible = false
+        b.etExpenseAmount.hint = "${context.getString(R.string.goal_add_saving_hint)} (${goal.currency.symbol})"
+        b.btnExpCancel.setOnClickListener { dialog.dismiss() }
+        b.btnExpSave.setOnClickListener {
+            val amt = b.etExpenseAmount.text?.toString()?.trim()?.toDoubleOrNull()
+            if (amt == null || amt <= 0) {
+                Toast.makeText(context, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            store.addToGoal(goal.id, amt)
             dialog.dismiss()
             onSaved()
         }

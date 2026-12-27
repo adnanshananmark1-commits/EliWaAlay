@@ -36,6 +36,21 @@ enum class DebtType(val key: String) {
     }
 }
 
+enum class ExpenseCategory(val key: String) {
+    FOOD("food"),
+    TRANSPORT("transport"),
+    SHOPPING("shopping"),
+    BILLS("bills"),
+    HEALTH("health"),
+    FUN("fun"),
+    OTHER("other");
+
+    companion object {
+        fun fromKey(key: String?): ExpenseCategory =
+            entries.find { it.key == key } ?: OTHER
+    }
+}
+
 data class FixedBill(
     val id: String,
     val name: String,
@@ -50,7 +65,8 @@ data class DailyExpense(
     val amount: Double,
     val currency: Currency,
     val dateKey: String,
-    val timestamp: Long
+    val timestamp: Long,
+    val category: ExpenseCategory = ExpenseCategory.OTHER
 )
 
 data class DebtEntry(
@@ -73,6 +89,43 @@ data class ExtraIncome(
     val currency: Currency,
     val dateKey: String,
     val timestamp: Long
+)
+
+data class SavingsGoal(
+    val id: String,
+    val name: String,
+    val targetAmount: Double,
+    val savedAmount: Double,
+    val currency: Currency,
+    val targetDays: Int,
+    val createdAt: Long
+) {
+    val remaining: Double get() = (targetAmount - savedAmount).coerceAtLeast(0.0)
+    val progressPercent: Int get() = if (targetAmount > 0) ((savedAmount / targetAmount) * 100.0).toInt().coerceIn(0, 100) else 0
+    val neededPerDay: Double get() = remaining / targetDays.coerceAtLeast(1)
+    val neededPerWeek: Double get() = neededPerDay * 7.0
+    val neededPerMonth: Double get() = neededPerDay * 30.0
+}
+
+data class UnifiedTotals(
+    val displayCurrency: Currency,
+    val totalOweMe: Double,
+    val totalIOwe: Double,
+    val netDebts: Double,
+    val totalGoalSavings: Double,
+    val netWealth: Double
+)
+
+data class MonthlyInsights(
+    val currency: Currency,
+    val thisMonthIncome: Double,
+    val thisMonthSpent: Double,
+    val lastMonthSpent: Double,
+    val monthDiffPercent: Int?,
+    val savingsRatePercent: Int,
+    val topCategory: ExpenseCategory?,
+    val topCategoryAmount: Double,
+    val topSpendDays: List<Pair<String, Double>>
 )
 
 data class BudgetSnapshot(

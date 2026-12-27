@@ -113,6 +113,27 @@ class DebtsFragment : Fragment() {
             b.debtsSummaryCard.addView(row)
         }
 
+        // Unified totals converted using manual exchange rates (originals untouched)
+        if (activeCurrencies.size > 1 || all.any { !it.settled }) {
+            val uni = store.calculateUnifiedTotals()
+            val divider = View(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                    topMargin = 10
+                    bottomMargin = 8
+                }
+                setBackgroundColor(ContextCompat.getColor(ctx, R.color.divider))
+            }
+            val tvUni = TextView(ctx).apply {
+                text = "${getString(R.string.unified_debts_label, uni.displayCurrency.code)}:  " +
+                    "${getString(R.string.debts_net)} ${MoneyFormatter.format(uni.netDebts, uni.displayCurrency)}"
+                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+                textSize = 12.5f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+            b.debtsSummaryCard.addView(divider)
+            b.debtsSummaryCard.addView(tvUni)
+        }
+
         val query = b.etSearchDebts.text?.toString()?.trim()?.lowercase().orEmpty()
         val filtered = all.filter { entry ->
             val matchFilter = when (filterMode) {

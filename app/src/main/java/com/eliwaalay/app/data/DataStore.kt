@@ -46,6 +46,39 @@ class DataStore(context: Context) {
         get() = prefs.getInt(KEY_PAYDAY_DAY, 1).coerceIn(1, 31)
         set(value) = prefs.edit().putInt(KEY_PAYDAY_DAY, value.coerceIn(1, 31)).apply()
 
+    // --- Manual Exchange Rates (display-only; never mutates saved transactions) ---
+    var unifiedCurrency: Currency
+        get() = Currency.fromCode(prefs.getString(KEY_UNIFIED_CURRENCY, Currency.USD.code))
+        set(value) = prefs.edit().putString(KEY_UNIFIED_CURRENCY, value.code).apply()
+
+    var rateEurToUsd: Double
+        get() = prefs.getString(KEY_RATE_EUR_USD, "1.08")?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.08
+        set(value) = prefs.edit().putString(KEY_RATE_EUR_USD, value.coerceAtLeast(0.01).toString()).apply()
+
+    var rateUsdToLbp: Double
+        get() = prefs.getString(KEY_RATE_USD_LBP, "89500")?.toDoubleOrNull()?.takeIf { it > 0 } ?: 89500.0
+        set(value) = prefs.edit().putString(KEY_RATE_USD_LBP, value.coerceAtLeast(1.0).toString()).apply()
+
+    var rateUsdToSyp: Double
+        get() = prefs.getString(KEY_RATE_USD_SYP, "13000")?.toDoubleOrNull()?.takeIf { it > 0 } ?: 13000.0
+        set(value) = prefs.edit().putString(KEY_RATE_USD_SYP, value.coerceAtLeast(1.0).toString()).apply()
+
+    fun convertAmount(amount: Double, from: Currency, to: Currency): Double {
+        if (from == to) return amount
+        val inUsd = when (from) {
+            Currency.USD -> amount
+            Currency.EUR -> amount * rateEurToUsd
+            Currency.LBP -> amount / rateUsdToLbp
+            Currency.SYP -> amount / rateUsdToSyp
+        }
+        return when (to) {
+            Currency.USD -> inUsd
+            Currency.EUR -> inUsd / rateEurToUsd
+            Currency.LBP -> inUsd * rateUsdToLbp
+            Currency.SYP -> inUsd * rateUsdToSyp
+        }
+    }
+
     // --- Theme & Reminders ---
     var themeMode: String
         get() = prefs.getString(KEY_THEME, THEME_SYSTEM) ?: THEME_SYSTEM
@@ -120,7 +153,8 @@ class DataStore(context: Context) {
                     amount = o.optDouble("amount", 0.0),
                     currency = Currency.fromCode(o.optString("currency")),
                     dateKey = o.getString("dateKey"),
-                    timestamp = o.optLong("timestamp", 0L)
+                    timestamp = o.optLong("timestamp", 0L),
+                    category = ExpenseCategory.fromKey(o.optString("category", ExpenseCategory.OTHER.key))
                 )
             }.sortedByDescending { it.timestamp }
         } catch (_: Exception) {
@@ -138,19 +172,26 @@ class DataStore(context: Context) {
                 put("currency", e.currency.code)
                 put("dateKey", e.dateKey)
                 put("timestamp", e.timestamp)
+                put("category", e.category.key)
             })
         }
         prefs.edit().putString(KEY_EXPENSES, arr.toString()).apply()
     }
 
-    fun addExpense(title: String, amount: Double, currency: Currency): DailyExpense {
+    fun addExpense(
+        title: String,
+        amount: Double,
+        currency: Currency,
+        category: ExpenseCategory = ExpenseCategory.OTHER
+    ): DailyExpense {
         val entry = DailyExpense(
             id = UUID.randomUUID().toString(),
             title = title.trim(),
             amount = amount,
             currency = currency,
             dateKey = todayKey(),
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            category = category
         )
         val current = getExpenses().toMutableList()
         current.add(0, entry)
@@ -359,19 +400,180 @@ class DataStore(context: Context) {
         )
     }
 
+    // --- Savings Goals ---
+    fun getGoals(): List<SavingsGoal> {
+        val raw = prefs.getString(KEY_GOALS, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                SavingsGoal(
+                    id = o.getString("id"),
+                    name = o.getString("name"),
+                    targetAmount = o.optDouble("targetAmount", 0.0),
+                    savedAmount = o.optDouble("savedAmount", 0.0),
+                    currency = Currency.fromCode(o.optString("currency")),
+                    targetDays = o.optInt("targetDays", 30).coerceAtLeast(1),
+                    createdAt = o.optLong("createdAt", 0L)
+                )
+            }.sortedByDescending { it.createdAt }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveGoals(list: List<SavingsGoal>) {
+        val arr = JSONArray()
+        list.forEach { g ->
+            arr.put(JSONObject().apply {
+                put("id", g.id)
+                put("name", g.name)
+                put("targetAmount", g.targetAmount)
+                put("savedAmount", g.savedAmount)
+                put("currency", g.currency.code)
+                put("targetDays", g.targetDays)
+                put("createdAt", g.createdAt)
+            })
+        }
+        prefs.edit().putString(KEY_GOALS, arr.toString()).apply()
+    }
+
+    fun addGoal(name: String, targetAmount: Double, currency: Currency, targetDays: Int): SavingsGoal {
+        val goal = SavingsGoal(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            targetAmount = targetAmount,
+            savedAmount = 0.0,
+            currency = currency,
+            targetDays = targetDays.coerceAtLeast(1),
+            createdAt = System.currentTimeMillis()
+        )
+        val current = getGoals().toMutableList()
+        current.add(0, goal)
+        saveGoals(current)
+        return goal
+    }
+
+    fun addToGoal(goalId: String, amount: Double) {
+        saveGoals(getGoals().map { g ->
+            if (g.id == goalId) g.copy(savedAmount = (g.savedAmount + amount).coerceAtLeast(0.0)) else g
+        })
+    }
+
+    fun deleteGoal(goalId: String) {
+        saveGoals(getGoals().filterNot { it.id == goalId })
+    }
+
+    // --- Unified Totals (on-the-fly conversion; NEVER alters original transactions) ---
+    fun calculateUnifiedTotals(): UnifiedTotals {
+        val target = unifiedCurrency
+        val debts = getDebts().filterNot { it.settled }
+        val oweMe = debts.filter { it.type == DebtType.OWE_ME }
+            .sumOf { convertAmount(it.amount, it.currency, target) }
+        val iOwe = debts.filter { it.type == DebtType.I_OWE }
+            .sumOf { convertAmount(it.amount, it.currency, target) }
+        val goalSavings = getGoals()
+            .sumOf { convertAmount(it.savedAmount, it.currency, target) }
+        val budgetSnap = calculateBudgetSnapshot()
+        val remainingUnified = convertAmount(budgetSnap.remainingForMonth, budgetSnap.currency, target)
+        val netDebts = oweMe - iOwe
+        val netWealth = remainingUnified + netDebts + goalSavings
+        return UnifiedTotals(
+            displayCurrency = target,
+            totalOweMe = oweMe,
+            totalIOwe = iOwe,
+            netDebts = netDebts,
+            totalGoalSavings = goalSavings,
+            netWealth = netWealth
+        )
+    }
+
+    // --- Monthly Insights (converted on-the-fly to unified currency) ---
+    fun calculateMonthlyInsights(): MonthlyInsights {
+        val cur = unifiedCurrency
+        val thisMonthKey = currentMonthKey()
+        val prevCal = Calendar.getInstance().apply { add(Calendar.MONTH, -1) }
+        val lastMonthKey = monthFmt.format(prevCal.time)
+
+        val allExpenses = getExpenses()
+        val thisMonthExpenses = allExpenses.filter { it.dateKey.startsWith(thisMonthKey) }
+        val lastMonthExpenses = allExpenses.filter { it.dateKey.startsWith(lastMonthKey) }
+
+        val billsUnified = getBills().sumOf { convertAmount(it.amount, it.currency, cur) }
+        val thisSpent = thisMonthExpenses.sumOf { convertAmount(it.amount, it.currency, cur) } + billsUnified
+        val lastSpent = lastMonthExpenses.sumOf { convertAmount(it.amount, it.currency, cur) } +
+            (if (lastMonthExpenses.isNotEmpty()) billsUnified else 0.0)
+
+        val baseIncome = if (payCycle == PayCycle.WEEKLY) salaryAmount * 4.0 else salaryAmount
+        val extraThisMonth = getExtraIncomes()
+            .filter { it.dateKey.startsWith(thisMonthKey) }
+            .sumOf { convertAmount(it.amount, it.currency, cur) }
+        val totalIncome = convertAmount(baseIncome, salaryCurrency, cur) + extraThisMonth
+
+        val diffPercent = if (lastSpent > 0.01) {
+            (((thisSpent - lastSpent) / lastSpent) * 100.0).toInt()
+        } else null
+
+        val savingsRate = if (totalIncome > 0.01) {
+            (((totalIncome - thisSpent) / totalIncome) * 100.0).toInt().coerceIn(-100, 100)
+        } else 0
+
+        val byCategory = thisMonthExpenses
+            .groupBy { it.category }
+            .mapValues { (_, list) -> list.sumOf { convertAmount(it.amount, it.currency, cur) } }
+        val topCatEntry = byCategory.maxByOrNull { it.value }
+
+        val topDays = thisMonthExpenses
+            .groupBy { it.dateKey }
+            .mapValues { (_, list) -> list.sumOf { convertAmount(it.amount, it.currency, cur) } }
+            .entries
+            .sortedByDescending { it.value }
+            .take(3)
+            .map { it.key to it.value }
+
+        return MonthlyInsights(
+            currency = cur,
+            thisMonthIncome = totalIncome,
+            thisMonthSpent = thisSpent,
+            lastMonthSpent = lastSpent,
+            monthDiffPercent = diffPercent,
+            savingsRatePercent = savingsRate,
+            topCategory = topCatEntry?.key,
+            topCategoryAmount = topCatEntry?.value ?: 0.0,
+            topSpendDays = topDays
+        )
+    }
+
+    fun getCategoryTotalsThisMonth(): List<Pair<ExpenseCategory, Double>> {
+        val cur = unifiedCurrency
+        val thisMonthKey = currentMonthKey()
+        return getExpenses()
+            .filter { it.dateKey.startsWith(thisMonthKey) }
+            .groupBy { it.category }
+            .mapValues { (_, list) -> list.sumOf { convertAmount(it.amount, it.currency, cur) } }
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key to it.value }
+    }
+
     // --- JSON Backup Export / Import ---
     fun exportBackupJson(): String {
         return JSONObject().apply {
-            put("version", 3)
+            put("version", 4)
             put("setupCompleted", setupCompleted)
             put("salaryAmount", salaryAmount)
             put("salaryCurrency", salaryCurrency.code)
             put("payCycle", payCycle.key)
             put("paydayDay", paydayDay)
+            put("unifiedCurrency", unifiedCurrency.code)
+            put("rateEurToUsd", rateEurToUsd)
+            put("rateUsdToLbp", rateUsdToLbp)
+            put("rateUsdToSyp", rateUsdToSyp)
             put("bills", JSONArray(prefs.getString(KEY_BILLS, "[]")))
             put("expenses", JSONArray(prefs.getString(KEY_EXPENSES, "[]")))
             put("extraIncomes", JSONArray(prefs.getString(KEY_EXTRA_INCOMES, "[]")))
             put("debts", JSONArray(prefs.getString(KEY_DEBTS, "[]")))
+            put("goals", JSONArray(prefs.getString(KEY_GOALS, "[]")))
         }.toString(2)
     }
 
@@ -383,11 +585,16 @@ class DataStore(context: Context) {
             salaryCurrency = Currency.fromCode(o.optString("salaryCurrency"))
             payCycle = PayCycle.fromKey(o.optString("payCycle"))
             paydayDay = o.optInt("paydayDay", 1)
+            if (o.has("unifiedCurrency")) unifiedCurrency = Currency.fromCode(o.optString("unifiedCurrency"))
+            if (o.has("rateEurToUsd")) rateEurToUsd = o.optDouble("rateEurToUsd", 1.08)
+            if (o.has("rateUsdToLbp")) rateUsdToLbp = o.optDouble("rateUsdToLbp", 89500.0)
+            if (o.has("rateUsdToSyp")) rateUsdToSyp = o.optDouble("rateUsdToSyp", 13000.0)
             prefs.edit()
                 .putString(KEY_BILLS, o.optJSONArray("bills")?.toString() ?: "[]")
                 .putString(KEY_EXPENSES, o.optJSONArray("expenses")?.toString() ?: "[]")
                 .putString(KEY_EXTRA_INCOMES, o.optJSONArray("extraIncomes")?.toString() ?: "[]")
                 .putString(KEY_DEBTS, o.optJSONArray("debts")?.toString() ?: "[]")
+                .putString(KEY_GOALS, o.optJSONArray("goals")?.toString() ?: "[]")
                 .apply()
             true
         } catch (_: Exception) {
@@ -408,6 +615,10 @@ class DataStore(context: Context) {
         private const val KEY_SALARY_CURRENCY = "salary_currency"
         private const val KEY_PAY_CYCLE = "pay_cycle"
         private const val KEY_PAYDAY_DAY = "payday_day"
+        private const val KEY_UNIFIED_CURRENCY = "unified_currency"
+        private const val KEY_RATE_EUR_USD = "rate_eur_usd"
+        private const val KEY_RATE_USD_LBP = "rate_usd_lbp"
+        private const val KEY_RATE_USD_SYP = "rate_usd_syp"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"
         private const val KEY_REMINDER_HOUR = "reminder_hour"
@@ -416,5 +627,6 @@ class DataStore(context: Context) {
         private const val KEY_EXPENSES = "daily_expenses"
         private const val KEY_EXTRA_INCOMES = "extra_incomes"
         private const val KEY_DEBTS = "debts"
+        private const val KEY_GOALS = "savings_goals"
     }
 }

@@ -134,8 +134,60 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.4.0</string>
+    <string name="version_label">Eli Wa Alay v1.5.0</string>
     <string name="by_author">by Adnan Shanan</string>
+
+    <!-- Exchange Rates & Unified Wealth -->
+    <string name="section_exchange_rates">Manual Exchange Rates</string>
+    <string name="unified_currency_label">Unified display currency</string>
+    <string name="rate_eur_usd_label">1 EUR = ? USD</string>
+    <string name="rate_usd_lbp_label">1 USD = ? LBP</string>
+    <string name="rate_usd_syp_label">1 USD = ? SYP</string>
+    <string name="rates_note">Updating rates only changes unified totals — old transactions always keep their original currency &amp; amount.</string>
+    <string name="btn_save_rates">Save Rates</string>
+    <string name="rates_saved">Exchange rates updated!</string>
+    <string name="unified_wealth_label">Net Wealth (Unified)</string>
+    <string name="unified_debts_label">Unified Debts (%1$s)</string>
+
+    <!-- Expense Categories -->
+    <string name="cat_label">Category</string>
+    <string name="cat_food">Food</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_bills">Bills</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_fun">Fun</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Monthly Insights & Chart -->
+    <string name="insights_title">Monthly Insights</string>
+    <string name="insights_vs_last_month">vs Last Month</string>
+    <string name="insights_no_last_month">No data for last month yet</string>
+    <string name="insights_income_vs_spent">Income vs Spent</string>
+    <string name="insights_savings_rate">Savings Rate</string>
+    <string name="insights_top_category">Top Category</string>
+    <string name="insights_top_days">Highest Spending Days</string>
+    <string name="chart_title">Spending Breakdown</string>
+    <string name="chart_empty">Log expenses to see your breakdown chart</string>
+
+    <!-- Savings Goals -->
+    <string name="goals_title">Savings Goals</string>
+    <string name="goals_add_btn">New Goal</string>
+    <string name="goals_empty">Want to buy something expensive (e.g. a phone)? Add a goal to see how much to save daily, weekly &amp; monthly!</string>
+    <string name="goal_name_hint">What are you saving for? (e.g. New Phone)</string>
+    <string name="goal_target_hint">Target price</string>
+    <string name="goal_duration_label">Target timeframe</string>
+    <string name="goal_dur_1m">1 month</string>
+    <string name="goal_dur_3m">3 months</string>
+    <string name="goal_dur_6m">6 months</string>
+    <string name="goal_dur_1y">1 year</string>
+    <string name="goal_dur_custom_hint">Or custom months</string>
+    <string name="goal_add_saving">Add Savings</string>
+    <string name="goal_add_saving_hint">Amount saved</string>
+    <string name="goal_need_format">Save: %1$s/day • %2$s/week • %3$s/month</string>
+    <string name="goal_progress_format">%1$s of %2$s (%3$d%%)</string>
+    <string name="goal_completed">Goal reached! 🎉</string>
+    <string name="goal_saved_ok">Goal added!</string>
 
     <!-- Step-by-step Wizard -->
     <string name="wizard_step_format">Step %1$d of %2$d</string>

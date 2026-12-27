@@ -42,6 +42,9 @@ class HomeFragment : Fragment() {
         binding.btnAddIncome.setOnClickListener {
             Dialogs.showAddIncome(requireContext()) { refresh() }
         }
+        binding.btnAddGoal.setOnClickListener {
+            Dialogs.showAddGoal(requireContext()) { refresh() }
+        }
 
         refresh()
     }
@@ -217,6 +220,142 @@ class HomeFragment : Fragment() {
                 }
                 b.recentExpensesContainer.addView(row.root)
             }
+        }
+
+        // --- Unified Net Wealth ---
+        val uni = store.calculateUnifiedTotals()
+        b.tvNetWealthAmount.text = MoneyFormatter.format(uni.netWealth, uni.displayCurrency)
+        b.tvNetWealthAmount.setTextColor(
+            ContextCompat.getColor(ctx, if (uni.netWealth < 0) R.color.coral else R.color.primary)
+        )
+
+        // --- Monthly Insights & Donut Chart ---
+        val insights = store.calculateMonthlyInsights()
+        val uCur = insights.currency
+        b.tvInsightSavingsRate.text = "${insights.savingsRatePercent}%"
+        b.tvInsightSavingsRate.setTextColor(
+            ContextCompat.getColor(ctx, if (insights.savingsRatePercent >= 0) R.color.emerald else R.color.coral)
+        )
+        b.tvInsightVsLastMonth.text = insights.monthDiffPercent?.let { diff ->
+            if (diff >= 0) "+$diff%" else "$diff%"
+        } ?: getString(R.string.insights_no_last_month)
+
+        b.tvInsightIncomeVsSpent.text =
+            "${getString(R.string.insights_income_vs_spent)}:  ${MoneyFormatter.format(insights.thisMonthIncome, uCur)}  /  ${MoneyFormatter.format(insights.thisMonthSpent, uCur)}"
+
+        fun catLabel(cat: com.eliwaalay.app.data.ExpenseCategory): String = getString(
+            when (cat) {
+                com.eliwaalay.app.data.ExpenseCategory.FOOD -> R.string.cat_food
+                com.eliwaalay.app.data.ExpenseCategory.TRANSPORT -> R.string.cat_transport
+                com.eliwaalay.app.data.ExpenseCategory.SHOPPING -> R.string.cat_shopping
+                com.eliwaalay.app.data.ExpenseCategory.BILLS -> R.string.cat_bills
+                com.eliwaalay.app.data.ExpenseCategory.HEALTH -> R.string.cat_health
+                com.eliwaalay.app.data.ExpenseCategory.FUN -> R.string.cat_fun
+                com.eliwaalay.app.data.ExpenseCategory.OTHER -> R.string.cat_other
+            }
+        )
+
+        val topCat = insights.topCategory
+        b.tvInsightTopCat.isVisible = topCat != null
+        if (topCat != null) {
+            b.tvInsightTopCat.text =
+                "${getString(R.string.insights_top_category)}: ${catLabel(topCat)} (${MoneyFormatter.format(insights.topCategoryAmount, uCur)})"
+        }
+
+        val palette = intArrayOf(
+            0xFF5FB3A8.toInt(),
+            0xFF63B892.toInt(),
+            0xFFDF8484.toInt(),
+            0xFFD8B268.toInt(),
+            0xFF7B9CC9.toInt(),
+            0xFFA68CC8.toInt(),
+            0xFF8FA1AC.toInt()
+        )
+        val catTotals = store.getCategoryTotalsThisMonth()
+        val chartSlices = catTotals.mapIndexed { idx, (cat, total) ->
+            SpendingChartView.Slice(catLabel(cat), total.toFloat(), palette[idx % palette.size])
+        }
+        b.spendingChart.setData(chartSlices)
+        b.chartLegendContainer.removeAllViews()
+        if (catTotals.isEmpty()) {
+            b.chartLegendContainer.addView(android.widget.TextView(ctx).apply {
+                text = getString(R.string.chart_empty)
+                setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+                textSize = 12f
+            })
+        } else {
+            val grandTotal = catTotals.sumOf { it.second }.coerceAtLeast(0.01)
+            catTotals.forEachIndexed { idx, (cat, amt) ->
+                val pct = ((amt / grandTotal) * 100.0).toInt()
+                val lRow = android.widget.LinearLayout(ctx).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
+                }
+                val dot = View(ctx).apply {
+                    layoutParams = android.widget.LinearLayout.LayoutParams((10 * dp).toInt(), (10 * dp).toInt()).apply {
+                        marginEnd = (8 * dp).toInt()
+                    }
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(palette[idx % palette.size])
+                    }
+                }
+                val tv = android.widget.TextView(ctx).apply {
+                    text = "${catLabel(cat)} • $pct% (${MoneyFormatter.format(amt, uCur)})"
+                    setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
+                    textSize = 11.5f
+                }
+                lRow.addView(dot)
+                lRow.addView(tv)
+                b.chartLegendContainer.addView(lRow)
+            }
+        }
+
+        if (insights.topSpendDays.isNotEmpty()) {
+            b.tvTopDaysList.isVisible = true
+            val daysText = insights.topSpendDays.joinToString("  •  ") { (d, amt) ->
+                "$d (${MoneyFormatter.format(amt, uCur)})"
+            }
+            b.tvTopDaysList.text = "${getString(R.string.insights_top_days)}: $daysText"
+        } else {
+            b.tvTopDaysList.isVisible = false
+        }
+
+        // --- Savings Goals ---
+        val goals = store.getGoals()
+        b.goalsContainer.removeAllViews()
+        b.tvGoalsEmpty.isVisible = goals.isEmpty()
+        goals.forEach { goal ->
+            val gItem = com.eliwaalay.app.databinding.ItemGoalBinding.inflate(inflater, b.goalsContainer, false)
+            gItem.tvGoalName.text = goal.name
+            gItem.tvGoalProgress.text = getString(
+                R.string.goal_progress_format,
+                MoneyFormatter.format(goal.savedAmount, goal.currency),
+                MoneyFormatter.format(goal.targetAmount, goal.currency),
+                goal.progressPercent
+            )
+            gItem.pbGoal.max = 100
+            gItem.pbGoal.progress = goal.progressPercent
+            if (goal.remaining <= 0.001) {
+                gItem.tvGoalNeed.setText(R.string.goal_completed)
+                gItem.tvGoalNeed.setTextColor(ContextCompat.getColor(ctx, R.color.emerald))
+            } else {
+                gItem.tvGoalNeed.text = getString(
+                    R.string.goal_need_format,
+                    MoneyFormatter.format(goal.neededPerDay, goal.currency),
+                    MoneyFormatter.format(goal.neededPerWeek, goal.currency),
+                    MoneyFormatter.format(goal.neededPerMonth, goal.currency)
+                )
+            }
+            gItem.btnGoalAddSaving.setOnClickListener {
+                Dialogs.showAddGoalSaving(ctx, goal) { refresh() }
+            }
+            gItem.btnGoalDelete.setOnClickListener {
+                store.deleteGoal(goal.id)
+                refresh()
+            }
+            b.goalsContainer.addView(gItem.root)
         }
     }
 
