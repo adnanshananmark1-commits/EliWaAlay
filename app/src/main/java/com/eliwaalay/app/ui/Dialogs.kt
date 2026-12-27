@@ -4,14 +4,11 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.text.InputType
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.Window
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.core.view.isVisible
 import com.eliwaalay.app.R
 import com.eliwaalay.app.data.Currency
 import com.eliwaalay.app.data.DataStore
@@ -23,7 +20,8 @@ import com.eliwaalay.app.data.PayCycle
 import com.eliwaalay.app.databinding.DialogAddBillBinding
 import com.eliwaalay.app.databinding.DialogAddDebtBinding
 import com.eliwaalay.app.databinding.DialogAddExpenseBinding
-import com.eliwaalay.app.databinding.DialogSetupWizardBinding
+import com.eliwaalay.app.databinding.DialogLanguagePickerBinding
+import com.eliwaalay.app.databinding.DialogWizardStepBinding
 import java.util.UUID
 
 object Dialogs {
@@ -47,123 +45,167 @@ object Dialogs {
         Currency.LBP -> lbp
     }
 
-    private fun currencyFromId(id: Int, usd: Int, eur: Int, syp: Int, lbp: Int): Currency = when (id) {
+    private fun currencyFromId(id: Int, @Suppress("UNUSED_PARAMETER") usd: Int, eur: Int, syp: Int, lbp: Int): Currency = when (id) {
         eur -> Currency.EUR
         syp -> Currency.SYP
         lbp -> Currency.LBP
         else -> Currency.USD
     }
 
+    /**
+     * Step 0: Always asked first in Arabic: Choose Arabic or English.
+     */
+    fun showLanguagePicker(context: Context, onLanguageSelected: (String) -> Unit) {
+        val b = DialogLanguagePickerBinding.inflate(LayoutInflater.from(context))
+        val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
+        dialog.setCancelable(false)
+        b.btnChooseArabic.setOnClickListener {
+            dialog.dismiss()
+            onLanguageSelected("ar")
+        }
+        b.btnChooseEnglish.setOnClickListener {
+            dialog.dismiss()
+            onLanguageSelected("en")
+        }
+        dialog.show()
+    }
+
+    /**
+     * Sequential one-question-per-popup wizard:
+     * 1. Salary + Currency (USD, EUR, SYP, LBP)
+     * 2. Pay Cycle (Monthly / Weekly)
+     * 3. House rent (skip allowed)
+     * 4. Private electricity subscription (skip allowed)
+     * 5. State electricity (skip allowed)
+     * 6. Water subscription (skip allowed)
+     * 7. State water (skip allowed)
+     */
     fun showSetupWizard(context: Context, onDone: () -> Unit) {
         val store = DataStore(context)
-        val b = DialogSetupWizardBinding.inflate(LayoutInflater.from(context))
-        val dialog = makeDialog(context, b.root as ViewGroup, 0.94)
+        val totalSteps = 7
 
+        val billSteps = listOf(
+            Triple("tpl_rent", R.string.wizard_q_rent, R.string.bill_rent),
+            Triple("tpl_elec_sub", R.string.wizard_q_elec_sub, R.string.bill_elec_sub),
+            Triple("tpl_elec_state", R.string.wizard_q_elec_state, R.string.bill_elec_state),
+            Triple("tpl_water_sub", R.string.wizard_q_water_sub, R.string.bill_water_sub),
+            Triple("tpl_water_state", R.string.wizard_q_water_state, R.string.bill_water_state)
+        )
+
+        var chosenCurrency = store.salaryCurrency
+
+        fun showBillStep(billIdx: Int) {
+            if (billIdx >= billSteps.size) {
+                store.setupCompleted = true
+                onDone()
+                return
+            }
+            val (id, qRes, labelRes) = billSteps[billIdx]
+            val stepNum = billIdx + 3
+            val isLast = billIdx == billSteps.lastIndex
+            val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
+            val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
+            dialog.setCancelable(false)
+
+            b.tvWizardStep.text = context.getString(R.string.wizard_step_format, stepNum, totalSteps)
+            b.tvWizardQuestion.setText(qRes)
+            b.etWizardAmount.isVisible = true
+            b.etWizardAmount.hint = "${context.getString(R.string.bill_amount_hint)} (${chosenCurrency.symbol})"
+            b.toggleWizardCurrency.isVisible = false
+            b.toggleWizardCycle.isVisible = false
+            b.btnWizardSkip.isVisible = true
+            b.btnWizardNext.setText(if (isLast) R.string.wizard_finish else R.string.onboarding_next)
+
+            b.btnWizardSkip.setOnClickListener {
+                dialog.dismiss()
+                showBillStep(billIdx + 1)
+            }
+            b.btnWizardNext.setOnClickListener {
+                val amt = b.etWizardAmount.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
+                if (amt > 0) {
+                    store.addOrUpdateBill(
+                        FixedBill(
+                            id = id,
+                            name = context.getString(labelRes),
+                            amount = amt,
+                            currency = chosenCurrency,
+                            paidThisMonth = false
+                        )
+                    )
+                }
+                dialog.dismiss()
+                showBillStep(billIdx + 1)
+            }
+            dialog.show()
+        }
+
+        fun showCycleStep() {
+            val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
+            val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
+            dialog.setCancelable(false)
+
+            b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 2, totalSteps)
+            b.tvWizardQuestion.setText(R.string.wizard_q_cycle)
+            b.etWizardAmount.isVisible = false
+            b.toggleWizardCurrency.isVisible = false
+            b.toggleWizardCycle.isVisible = true
+            b.toggleWizardCycle.check(
+                if (store.payCycle == PayCycle.WEEKLY) R.id.btnWizWeekly else R.id.btnWizMonthly
+            )
+            b.btnWizardSkip.isVisible = false
+            b.btnWizardNext.setText(R.string.onboarding_next)
+
+            b.btnWizardNext.setOnClickListener {
+                store.payCycle = if (b.toggleWizardCycle.checkedButtonId == R.id.btnWizWeekly) {
+                    PayCycle.WEEKLY
+                } else {
+                    PayCycle.MONTHLY
+                }
+                dialog.dismiss()
+                showBillStep(0)
+            }
+            dialog.show()
+        }
+
+        // Step 1: Salary + Currency (USD, EUR, SYP, LBP)
+        val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
+        val dialog = makeDialog(context, b.root as ViewGroup, 0.92)
+        dialog.setCancelable(false)
+
+        b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 1, totalSteps)
+        b.tvWizardQuestion.setText(R.string.wizard_q_salary)
+        b.etWizardAmount.isVisible = true
+        b.etWizardAmount.setHint(R.string.salary_amount_hint)
         if (store.salaryAmount > 0) {
-            b.etSalary.setText(
+            b.etWizardAmount.setText(
                 if (store.salaryAmount % 1.0 == 0.0) store.salaryAmount.toLong().toString()
                 else store.salaryAmount.toString()
             )
         }
-        b.toggleCurrency.check(
-            currencyIdFor(store.salaryCurrency, R.id.btnCurUsd, R.id.btnCurEur, R.id.btnCurSyp, R.id.btnCurLbp)
+        b.toggleWizardCurrency.isVisible = true
+        b.toggleWizardCurrency.check(
+            currencyIdFor(store.salaryCurrency, R.id.btnWizUsd, R.id.btnWizEur, R.id.btnWizSyp, R.id.btnWizLbp)
         )
-        b.toggleCycle.check(
-            if (store.payCycle == PayCycle.WEEKLY) R.id.btnCycleWeekly else R.id.btnCycleMonthly
-        )
+        b.toggleWizardCycle.isVisible = false
+        b.btnWizardSkip.isVisible = true
+        b.btnWizardNext.setText(R.string.onboarding_next)
 
-        // Pre-built fixed bill templates
-        val templates = listOf(
-            "tpl_rent" to R.string.bill_rent,
-            "tpl_internet" to R.string.bill_internet,
-            "tpl_elec_sub" to R.string.bill_elec_sub,
-            "tpl_elec_state" to R.string.bill_elec_state,
-            "tpl_water_sub" to R.string.bill_water_sub,
-            "tpl_water_state" to R.string.bill_water_state
-        )
-        val existingById = store.getBills().associateBy { it.id }
-        val dp = context.resources.displayMetrics.density
-        val rows = mutableListOf<Triple<String, String, Pair<CheckBox, EditText>>>()
-
-        templates.forEach { (id, nameRes) ->
-            val label = context.getString(nameRes)
-            val existing = existingById[id]
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
-            }
-            val cb = CheckBox(context).apply {
-                text = label
-                isChecked = existing != null
-                setTextColor(context.getColor(R.color.text_primary))
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)
-            }
-            val et = EditText(context).apply {
-                hint = context.getString(R.string.bill_amount_hint)
-                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-                setBackgroundResource(R.drawable.bg_input)
-                setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt())
-                setTextColor(context.getColor(R.color.text_primary))
-                setHintTextColor(context.getColor(R.color.text_muted))
-                textSize = 13.5f
-                if (existing != null && existing.amount > 0) {
-                    setText(if (existing.amount % 1.0 == 0.0) existing.amount.toLong().toString() else existing.amount.toString())
-                }
-                layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f)
-            }
-            row.addView(cb)
-            row.addView(et)
-            b.setupBillsContainer.addView(row)
-            rows.add(Triple(id, label, cb to et))
-        }
-
-        b.btnSetupSkip.setOnClickListener {
+        b.btnWizardSkip.setOnClickListener {
             store.setupCompleted = true
             dialog.dismiss()
             onDone()
         }
-
-        b.btnSetupSave.setOnClickListener {
-            val salary = b.etSalary.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
-            val currency = currencyFromId(
-                b.toggleCurrency.checkedButtonId,
-                R.id.btnCurUsd, R.id.btnCurEur, R.id.btnCurSyp, R.id.btnCurLbp
+        b.btnWizardNext.setOnClickListener {
+            val salary = b.etWizardAmount.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
+            chosenCurrency = currencyFromId(
+                b.toggleWizardCurrency.checkedButtonId,
+                R.id.btnWizUsd, R.id.btnWizEur, R.id.btnWizSyp, R.id.btnWizLbp
             )
-            val cycle = if (b.toggleCycle.checkedButtonId == R.id.btnCycleWeekly) {
-                PayCycle.WEEKLY
-            } else {
-                PayCycle.MONTHLY
-            }
             store.salaryAmount = salary
-            store.salaryCurrency = currency
-            store.payCycle = cycle
-            store.setupCompleted = true
-
-            // Keep custom bills untouched; update template bills
-            val templateIds = templates.map { it.first }.toSet()
-            val updatedBills = store.getBills().filterNot { it.id in templateIds }.toMutableList()
-            rows.forEach { (id, label, pair) ->
-                val (cb, et) = pair
-                val amt = et.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
-                if (cb.isChecked && amt > 0) {
-                    val prev = existingById[id]
-                    updatedBills.add(
-                        FixedBill(
-                            id = id,
-                            name = label,
-                            amount = amt,
-                            currency = currency,
-                            paidThisMonth = prev?.paidThisMonth ?: false
-                        )
-                    )
-                }
-            }
-            store.saveBills(updatedBills)
+            store.salaryCurrency = chosenCurrency
             dialog.dismiss()
-            onDone()
+            showCycleStep()
         }
-
         dialog.show()
     }
 

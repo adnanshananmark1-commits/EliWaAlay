@@ -121,8 +121,20 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.0.0</string>
+    <string name="version_label">Eli Wa Alay v1.1.0</string>
     <string name="by_author">by Adnan Shanan</string>
+
+    <!-- Step-by-step Wizard -->
+    <string name="wizard_step_format">Step %1$d of %2$d</string>
+    <string name="wizard_q_salary">How much is your salary?</string>
+    <string name="wizard_q_cycle">Monthly or weekly?</string>
+    <string name="wizard_q_rent">House rent?</string>
+    <string name="wizard_q_elec_sub">Private electricity subscription?</string>
+    <string name="wizard_q_elec_state">State electricity?</string>
+    <string name="wizard_q_water_sub">Water subscription?</string>
+    <string name="wizard_q_water_state">State water?</string>
+    <string name="wizard_skip">Skip</string>
+    <string name="wizard_finish">Done, start</string>
 
     <!-- Common -->
     <string name="save">Save</string>

@@ -43,16 +43,30 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             switchTab(TAB_HOME)
-            if (!store.setupCompleted) {
-                binding.root.post {
-                    if (!isFinishing && !isDestroyed) {
-                        Dialogs.showSetupWizard(this) { refreshCurrent() }
-                    }
-                }
-            }
         } else {
             activeTab = savedInstanceState.getInt(KEY_TAB, TAB_HOME)
             updateNavColors(activeTab)
+        }
+
+        if (!store.languageChosen) {
+            binding.root.post {
+                if (!isFinishing && !isDestroyed) {
+                    Dialogs.showLanguagePicker(this) { langTag ->
+                        store.languageChosen = true
+                        store.pendingSetupWizard = true
+                        androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                            androidx.core.os.LocaleListCompat.forLanguageTags(langTag)
+                        )
+                    }
+                }
+            }
+        } else if (store.pendingSetupWizard || !store.setupCompleted) {
+            store.pendingSetupWizard = false
+            binding.root.post {
+                if (!isFinishing && !isDestroyed) {
+                    Dialogs.showSetupWizard(this) { refreshCurrent() }
+                }
+            }
         }
 
         handleReminderIntent(intent)

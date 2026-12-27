@@ -121,8 +121,20 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.0.0</string>
+    <string name="version_label">إلي وعليّ v1.1.0</string>
     <string name="by_author">by Adnan Shanan</string>
+
+    <!-- Step-by-step Wizard -->
+    <string name="wizard_step_format">خطوة %1$d من %2$d</string>
+    <string name="wizard_q_salary">أدي راتبك؟</string>
+    <string name="wizard_q_cycle">بالشهر أو بالأسبوع؟</string>
+    <string name="wizard_q_rent">إيجار بيت؟</string>
+    <string name="wizard_q_elec_sub">اشتراك كهرباء؟</string>
+    <string name="wizard_q_elec_state">اشتراك كهرباء دولة؟</string>
+    <string name="wizard_q_water_sub">اشتراك مياه؟</string>
+    <string name="wizard_q_water_state">اشتراك مياه دولة؟</string>
+    <string name="wizard_skip">تخطّي</string>
+    <string name="wizard_finish">تم، ابدأ</string>
 
     <!-- Common -->
     <string name="save">حفظ</string>

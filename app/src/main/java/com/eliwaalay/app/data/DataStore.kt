@@ -22,6 +22,14 @@ class DataStore(context: Context) {
         get() = prefs.getBoolean(KEY_SETUP_DONE, false)
         set(value) = prefs.edit().putBoolean(KEY_SETUP_DONE, value).apply()
 
+    var languageChosen: Boolean
+        get() = prefs.getBoolean(KEY_LANG_CHOSEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_LANG_CHOSEN, value).apply()
+
+    var pendingSetupWizard: Boolean
+        get() = prefs.getBoolean(KEY_PENDING_WIZARD, false)
+        set(value) = prefs.edit().putBoolean(KEY_PENDING_WIZARD, value).apply()
+
     var salaryAmount: Double
         get() = prefs.getString(KEY_SALARY_AMOUNT, "0")?.toDoubleOrNull() ?: 0.0
         set(value) = prefs.edit().putString(KEY_SALARY_AMOUNT, value.toString()).apply()
@@ -356,6 +364,8 @@ class DataStore(context: Context) {
 
         private const val PREFS_NAME = "eliwaalay_store"
         private const val KEY_SETUP_DONE = "setup_completed"
+        private const val KEY_LANG_CHOSEN = "language_chosen"
+        private const val KEY_PENDING_WIZARD = "pending_setup_wizard"
         private const val KEY_SALARY_AMOUNT = "salary_amount"
         private const val KEY_SALARY_CURRENCY = "salary_currency"
         private const val KEY_PAY_CYCLE = "pay_cycle"
