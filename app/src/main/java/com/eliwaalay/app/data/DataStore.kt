@@ -211,6 +211,10 @@ class DataStore(context: Context) {
         return entry
     }
 
+    fun updateExpense(updated: DailyExpense) {
+        saveExpenses(getExpenses().map { if (it.id == updated.id) updated else it })
+    }
+
     fun deleteExpense(id: String) {
         saveExpenses(getExpenses().filterNot { it.id == id })
     }
@@ -263,6 +267,10 @@ class DataStore(context: Context) {
         val current = getDebts().toMutableList()
         current.add(0, entry)
         saveDebts(current)
+    }
+
+    fun updateDebt(updated: DebtEntry) {
+        saveDebts(getDebts().map { if (it.id == updated.id) updated else it })
     }
 
     fun toggleDebtSettled(id: String) {
@@ -322,6 +330,10 @@ class DataStore(context: Context) {
         current.add(0, entry)
         saveExtraIncomes(current)
         return entry
+    }
+
+    fun updateExtraIncome(updated: ExtraIncome) {
+        saveExtraIncomes(getExtraIncomes().map { if (it.id == updated.id) updated else it })
     }
 
     fun deleteExtraIncome(id: String) {

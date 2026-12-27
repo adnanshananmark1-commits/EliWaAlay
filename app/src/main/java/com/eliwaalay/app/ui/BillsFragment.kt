@@ -59,6 +59,9 @@ class BillsFragment : Fragment() {
             } else {
                 getString(R.string.bill_paid_badge)
             }
+            item.root.setOnClickListener {
+                Dialogs.showAddBill(ctx, existing = bill) { refresh() }
+            }
             item.btnBillDelete.setOnClickListener {
                 store.deleteBill(bill.id)
                 refresh()

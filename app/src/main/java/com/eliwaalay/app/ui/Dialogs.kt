@@ -270,16 +270,34 @@ object Dialogs {
         dialog.show()
     }
 
-    fun showAddExpense(context: Context, onSaved: () -> Unit) {
+    fun showAddExpense(
+        context: Context,
+        existing: com.eliwaalay.app.data.DailyExpense? = null,
+        onSaved: () -> Unit
+    ) {
         val store = DataStore(context)
         val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
         b.catSection.isVisible = true
-        b.toggleExpCategory.check(R.id.btnCatFood)
+        val initialCatId = when (existing?.category) {
+            com.eliwaalay.app.data.ExpenseCategory.TRANSPORT -> R.id.btnCatTransport
+            com.eliwaalay.app.data.ExpenseCategory.SHOPPING -> R.id.btnCatShopping
+            com.eliwaalay.app.data.ExpenseCategory.BILLS -> R.id.btnCatBills
+            com.eliwaalay.app.data.ExpenseCategory.HEALTH -> R.id.btnCatHealth
+            com.eliwaalay.app.data.ExpenseCategory.FUN -> R.id.btnCatFun
+            com.eliwaalay.app.data.ExpenseCategory.OTHER -> R.id.btnCatOther
+            else -> R.id.btnCatFood
+        }
+        b.toggleExpCategory.check(initialCatId)
         b.toggleExpCurrency.check(
-            currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
+            currencyIdFor(existing?.currency ?: store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
         )
         AmountInputHelper.attach(b.etExpenseAmount)
+        if (existing != null) {
+            b.tvDialogTitle.setText(R.string.edit)
+            b.etExpenseTitle.setText(existing.title)
+            b.etExpenseAmount.setText(AmountInputHelper.formatValue(existing.amount))
+        }
         b.btnExpCancel.setOnClickListener { dialog.dismiss() }
         b.btnExpSave.setOnClickListener {
             val amount = AmountInputHelper.parse(b.etExpenseAmount.text?.toString())
@@ -302,16 +320,21 @@ object Dialogs {
                 R.id.btnCatFun -> com.eliwaalay.app.data.ExpenseCategory.FUN
                 else -> com.eliwaalay.app.data.ExpenseCategory.OTHER
             }
-            store.addExpense(title, amount, cur, cat)
-            val snap = store.calculateBudgetSnapshot()
-            if (cur == snap.currency && snap.isNinetyPercentSpent) {
-                Toast.makeText(context, R.string.home_ninety_percent_warning, Toast.LENGTH_LONG).show()
-            } else if (cur == snap.currency && (snap.isOverspentToday || snap.isOverMonthlyBudget)) {
-                val msg = context.getString(R.string.home_overspent_warning) + "\n" +
-                    context.getString(R.string.home_recalc_limit, MoneyFormatter.formatWhole(snap.newDailyLimit, snap.currency))
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            if (existing != null) {
+                store.updateExpense(existing.copy(title = title, amount = amount, currency = cur, category = cat))
+                Toast.makeText(context, R.string.save, Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, R.string.expense_added, Toast.LENGTH_SHORT).show()
+                store.addExpense(title, amount, cur, cat)
+                val snap = store.calculateBudgetSnapshot()
+                if (cur == snap.currency && snap.isNinetyPercentSpent) {
+                    Toast.makeText(context, R.string.home_ninety_percent_warning, Toast.LENGTH_LONG).show()
+                } else if (cur == snap.currency && (snap.isOverspentToday || snap.isOverMonthlyBudget)) {
+                    val msg = context.getString(R.string.home_overspent_warning) + "\n" +
+                        context.getString(R.string.home_recalc_limit, MoneyFormatter.formatWhole(snap.newDailyLimit, snap.currency))
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, R.string.expense_added, Toast.LENGTH_SHORT).show()
+                }
             }
             dialog.dismiss()
             onSaved()
@@ -319,17 +342,25 @@ object Dialogs {
         dialog.show()
     }
 
-    fun showAddIncome(context: Context, onSaved: () -> Unit) {
+    fun showAddIncome(
+        context: Context,
+        existing: com.eliwaalay.app.data.ExtraIncome? = null,
+        onSaved: () -> Unit
+    ) {
         val store = DataStore(context)
         val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
-        b.tvDialogTitle.setText(R.string.income_dialog_title)
+        b.tvDialogTitle.setText(if (existing != null) R.string.edit else R.string.income_dialog_title)
         b.catSection.isVisible = false
         b.etExpenseTitle.setHint(R.string.income_title_hint)
         b.toggleExpCurrency.check(
-            currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
+            currencyIdFor(existing?.currency ?: store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)
         )
         AmountInputHelper.attach(b.etExpenseAmount)
+        if (existing != null) {
+            b.etExpenseTitle.setText(existing.title)
+            b.etExpenseAmount.setText(AmountInputHelper.formatValue(existing.amount))
+        }
         b.btnExpCancel.setOnClickListener { dialog.dismiss() }
         b.btnExpSave.setOnClickListener {
             val amount = AmountInputHelper.parse(b.etExpenseAmount.text?.toString())
@@ -343,23 +374,38 @@ object Dialogs {
                 b.toggleExpCurrency.checkedButtonId,
                 R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp
             )
-            store.addExtraIncome(title, amount, cur)
-            Toast.makeText(context, R.string.income_added, Toast.LENGTH_SHORT).show()
+            if (existing != null) {
+                store.updateExtraIncome(existing.copy(title = title, amount = amount, currency = cur))
+                Toast.makeText(context, R.string.save, Toast.LENGTH_SHORT).show()
+            } else {
+                store.addExtraIncome(title, amount, cur)
+                Toast.makeText(context, R.string.income_added, Toast.LENGTH_SHORT).show()
+            }
             dialog.dismiss()
             onSaved()
         }
         dialog.show()
     }
 
-    fun showAddDebt(context: Context, onSaved: () -> Unit) {
+    fun showAddDebt(
+        context: Context,
+        existing: DebtEntry? = null,
+        onSaved: () -> Unit
+    ) {
         val store = DataStore(context)
         val b = DialogAddDebtBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
-        b.toggleDebtType.check(R.id.btnTypeOweMe)
+        b.toggleDebtType.check(if (existing?.type == DebtType.I_OWE) R.id.btnTypeIOwe else R.id.btnTypeOweMe)
         b.toggleDebtCurrency.check(
-            currencyIdFor(store.salaryCurrency, R.id.btnDebtUsd, R.id.btnDebtEur, R.id.btnDebtSyp, R.id.btnDebtLbp)
+            currencyIdFor(existing?.currency ?: store.salaryCurrency, R.id.btnDebtUsd, R.id.btnDebtEur, R.id.btnDebtSyp, R.id.btnDebtLbp)
         )
         AmountInputHelper.attach(b.etDebtAmount)
+        if (existing != null) {
+            b.etDebtPerson.setText(existing.personName)
+            b.etDebtPhone.setText(existing.phone)
+            b.etDebtAmount.setText(AmountInputHelper.formatValue(existing.amount))
+            b.etDebtNote.setText(existing.note)
+        }
         b.btnDebtCancel.setOnClickListener { dialog.dismiss() }
         b.btnDebtSave.setOnClickListener {
             val person = b.etDebtPerson.text?.toString()?.trim().orEmpty()
@@ -377,20 +423,33 @@ object Dialogs {
                 b.toggleDebtCurrency.checkedButtonId,
                 R.id.btnDebtUsd, R.id.btnDebtEur, R.id.btnDebtSyp, R.id.btnDebtLbp
             )
-            store.addDebt(
-                DebtEntry(
-                    id = UUID.randomUUID().toString(),
-                    personName = person,
-                    phone = b.etDebtPhone.text?.toString()?.trim().orEmpty(),
-                    type = type,
-                    amount = amount,
-                    currency = cur,
-                    note = b.etDebtNote.text?.toString()?.trim().orEmpty(),
-                    dateKey = store.todayKey(),
-                    settled = false,
-                    timestamp = System.currentTimeMillis()
+            if (existing != null) {
+                store.updateDebt(
+                    existing.copy(
+                        personName = person,
+                        phone = b.etDebtPhone.text?.toString()?.trim().orEmpty(),
+                        type = type,
+                        amount = amount,
+                        currency = cur,
+                        note = b.etDebtNote.text?.toString()?.trim().orEmpty()
+                    )
                 )
-            )
+            } else {
+                store.addDebt(
+                    DebtEntry(
+                        id = UUID.randomUUID().toString(),
+                        personName = person,
+                        phone = b.etDebtPhone.text?.toString()?.trim().orEmpty(),
+                        type = type,
+                        amount = amount,
+                        currency = cur,
+                        note = b.etDebtNote.text?.toString()?.trim().orEmpty(),
+                        dateKey = store.todayKey(),
+                        settled = false,
+                        timestamp = System.currentTimeMillis()
+                    )
+                )
+            }
             Toast.makeText(context, R.string.debt_saved, Toast.LENGTH_SHORT).show()
             dialog.dismiss()
             onSaved()
@@ -398,14 +457,22 @@ object Dialogs {
         dialog.show()
     }
 
-    fun showAddBill(context: Context, onSaved: () -> Unit) {
+    fun showAddBill(
+        context: Context,
+        existing: FixedBill? = null,
+        onSaved: () -> Unit
+    ) {
         val store = DataStore(context)
         val b = DialogAddBillBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
         b.toggleBillCurrency.check(
-            currencyIdFor(store.salaryCurrency, R.id.btnBillUsd, R.id.btnBillEur, R.id.btnBillSyp, R.id.btnBillLbp)
+            currencyIdFor(existing?.currency ?: store.salaryCurrency, R.id.btnBillUsd, R.id.btnBillEur, R.id.btnBillSyp, R.id.btnBillLbp)
         )
         AmountInputHelper.attach(b.etBillAmount)
+        if (existing != null) {
+            b.etBillName.setText(existing.name)
+            b.etBillAmount.setText(AmountInputHelper.formatValue(existing.amount))
+        }
         b.btnBillCancel.setOnClickListener { dialog.dismiss() }
         b.btnBillSave.setOnClickListener {
             val name = b.etBillName.text?.toString()?.trim().orEmpty()
@@ -424,7 +491,7 @@ object Dialogs {
             )
             store.addOrUpdateBill(
                 FixedBill(
-                    id = UUID.randomUUID().toString(),
+                    id = existing?.id ?: UUID.randomUUID().toString(),
                     name = name,
                     amount = amount,
                     currency = cur,

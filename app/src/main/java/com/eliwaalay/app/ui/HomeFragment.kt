@@ -227,10 +227,10 @@ class HomeFragment : Fragment() {
             bindRowView(LayoutInflater.from(ctx), b.recentExpensesContainer, latest) { refresh() }
         }
 
-        // Daily famous Arabic quote about money (rotates automatically every day, NO authors)
-        val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-        val quote = DAILY_QUOTES_AR[dayOfYear % DAILY_QUOTES_AR.size]
-        b.tvDailyQuote.text = "«$quote»"
+        // Famous Arabic Fusha quote about money (rotates automatically every 3 hours, NO authors)
+        val threeHourSlot = (System.currentTimeMillis() / (3L * 60L * 60L * 1000L)).toInt()
+        val idx = ((threeHourSlot % DAILY_QUOTES_AR.size) + DAILY_QUOTES_AR.size) % DAILY_QUOTES_AR.size
+        b.tvDailyQuote.text = "«${DAILY_QUOTES_AR[idx]}»"
 
         com.eliwaalay.app.widget.ExpenseWidgetProvider.updateAll(ctx)
     }
@@ -258,6 +258,15 @@ class HomeFragment : Fragment() {
         )
         row.btnItemDelete.isVisible = !item.isAutoGoal
         if (!item.isAutoGoal) {
+            row.root.setOnClickListener {
+                if (item.isIncome) {
+                    val found = store.getExtraIncomes().firstOrNull { it.id == item.id }
+                    if (found != null) Dialogs.showAddIncome(ctx, existing = found) { onChanged() }
+                } else {
+                    val found = store.getExpenses().firstOrNull { it.id == item.id }
+                    if (found != null) Dialogs.showAddExpense(ctx, existing = found) { onChanged() }
+                }
+            }
             row.btnItemDelete.setOnClickListener {
                 if (item.isIncome) {
                     store.deleteExtraIncome(item.id)

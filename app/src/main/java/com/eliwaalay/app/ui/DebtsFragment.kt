@@ -78,60 +78,97 @@ class DebtsFragment : Fragment() {
         val activeCurrencies = all.filterNot { it.settled }.map { it.currency }.distinct()
             .ifEmpty { listOf(store.salaryCurrency) }
 
+        val dp = resources.displayMetrics.density
         activeCurrencies.forEach { cur ->
             val oweMe = all.filter { !it.settled && it.currency == cur && it.type == DebtType.OWE_ME }.sumOf { it.amount }
             val iOwe = all.filter { !it.settled && it.currency == cur && it.type == DebtType.I_OWE }.sumOf { it.amount }
 
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(0, 6, 0, 6)
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
             }
             val tvLabel = TextView(ctx).apply {
                 text = cur.code
-                setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
-                textSize = 13f
+                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+                textSize = 11.5f
+                gravity = android.view.Gravity.CENTER
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.7f)
+                setBackgroundResource(R.drawable.bg_input)
+                setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginEnd = (10 * dp).toInt()
+                }
             }
-            val tvOweMe = TextView(ctx).apply {
-                text = "${getString(R.string.debts_owe_me)}: ${MoneyFormatter.format(oweMe, cur)}"
-                setTextColor(ContextCompat.getColor(ctx, R.color.emerald))
-                textSize = 12.5f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)
+
+            fun makeStatCol(label: String, value: String, colorRes: Int): LinearLayout {
+                return LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    addView(TextView(ctx).apply {
+                        text = label
+                        setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+                        textSize = 11f
+                        gravity = android.view.Gravity.CENTER
+                    })
+                    addView(TextView(ctx).apply {
+                        text = value
+                        setTextColor(ContextCompat.getColor(ctx, colorRes))
+                        textSize = 14f
+                        gravity = android.view.Gravity.CENTER
+                        maxLines = 1
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        textDirection = View.TEXT_DIRECTION_LTR
+                    })
+                }
             }
-            val tvIOwe = TextView(ctx).apply {
-                text = "${getString(R.string.debts_i_owe)}: ${MoneyFormatter.format(iOwe, cur)}"
-                setTextColor(ContextCompat.getColor(ctx, R.color.coral))
-                textSize = 12.5f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)
-            }
+
             row.addView(tvLabel)
-            row.addView(tvOweMe)
-            row.addView(tvIOwe)
+            row.addView(makeStatCol(getString(R.string.debts_owe_me), MoneyFormatter.format(oweMe, cur), R.color.emerald))
+            row.addView(makeStatCol(getString(R.string.debts_i_owe), MoneyFormatter.format(iOwe, cur), R.color.coral))
             b.debtsSummaryCard.addView(row)
         }
 
-        // Unified totals converted using manual exchange rates (originals untouched)
+        // Unified totals converted using exchange rates (originals untouched)
         if (activeCurrencies.size > 1 || all.any { !it.settled }) {
             val uni = store.calculateUnifiedTotals()
             val divider = View(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
-                    topMargin = 10
-                    bottomMargin = 8
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (1 * dp).toInt()).apply {
+                    topMargin = (8 * dp).toInt()
+                    bottomMargin = (8 * dp).toInt()
                 }
                 setBackgroundColor(ContextCompat.getColor(ctx, R.color.divider))
             }
-            val tvUni = TextView(ctx).apply {
-                text = "${getString(R.string.unified_debts_label, uni.displayCurrency.code)}:  " +
-                    "${getString(R.string.debts_net)} ${MoneyFormatter.format(uni.netDebts, uni.displayCurrency)}"
-                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
-                textSize = 12.5f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            val uniRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
             }
+            val tvUniLabel = TextView(ctx).apply {
+                text = getString(R.string.unified_debts_label, uni.displayCurrency.code)
+                setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+                textSize = 12f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val tvUniVal = TextView(ctx).apply {
+                text = "${getString(R.string.debts_net)}: ${MoneyFormatter.format(uni.netDebts, uni.displayCurrency)}"
+                setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = (10 * dp).toInt()
+                }
+            }
+            uniRow.addView(tvUniLabel)
+            uniRow.addView(tvUniVal)
             b.debtsSummaryCard.addView(divider)
-            b.debtsSummaryCard.addView(tvUni)
+            b.debtsSummaryCard.addView(uniRow)
         }
 
         val query = b.etSearchDebts.text?.toString()?.trim()?.lowercase().orEmpty()
@@ -170,6 +207,9 @@ class DebtsFragment : Fragment() {
                 )
             )
             item.root.alpha = if (entry.settled) 0.6f else 1f
+            item.root.setOnClickListener {
+                Dialogs.showAddDebt(ctx, existing = entry) { refresh() }
+            }
             item.btnDebtSettle.setText(if (entry.settled) R.string.debt_settled else R.string.debt_settle)
             item.btnDebtSettle.setOnClickListener {
                 store.toggleDebtSettled(entry.id)
