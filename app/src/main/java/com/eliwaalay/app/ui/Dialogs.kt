@@ -82,27 +82,50 @@ object Dialogs {
      */
     fun showSetupWizard(context: Context, onDone: () -> Unit) {
         val store = DataStore(context)
-        val totalSteps = 7
+        val totalSteps = 6
 
         val billSteps = listOf(
             Triple("tpl_rent", R.string.wizard_q_rent, R.string.bill_rent),
-            Triple("tpl_elec_sub", R.string.wizard_q_elec_sub, R.string.bill_elec_sub),
-            Triple("tpl_elec_state", R.string.wizard_q_elec_state, R.string.bill_elec_state),
             Triple("tpl_water_sub", R.string.wizard_q_water_sub, R.string.bill_water_sub),
-            Triple("tpl_water_state", R.string.wizard_q_water_state, R.string.bill_water_state)
+            Triple("tpl_elec_sub", R.string.wizard_q_elec_sub, R.string.bill_elec_sub)
         )
 
         var chosenCurrency = store.salaryCurrency
 
+        fun showAddMoreStep() {
+            val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
+            val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
+            dialog.setCancelable(false)
+
+            b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 6, totalSteps)
+            b.tvWizardQuestion.setText(R.string.wizard_q_add_more)
+            b.etWizardAmount.isVisible = false
+            b.toggleWizardCurrency.isVisible = false
+            b.toggleWizardCycle.isVisible = false
+            b.btnWizardSkip.setText(R.string.wizard_no_finish_btn)
+            b.btnWizardNext.setText(R.string.wizard_add_bill_btn)
+
+            b.btnWizardSkip.setOnClickListener {
+                store.setupCompleted = true
+                dialog.dismiss()
+                onDone()
+            }
+            b.btnWizardNext.setOnClickListener {
+                dialog.dismiss()
+                showAddBill(context) {
+                    showAddMoreStep()
+                }
+            }
+            dialog.show()
+        }
+
         fun showBillStep(billIdx: Int) {
             if (billIdx >= billSteps.size) {
-                store.setupCompleted = true
-                onDone()
+                showAddMoreStep()
                 return
             }
             val (id, qRes, labelRes) = billSteps[billIdx]
             val stepNum = billIdx + 3
-            val isLast = billIdx == billSteps.lastIndex
             val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
             val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
             dialog.setCancelable(false)
@@ -114,7 +137,7 @@ object Dialogs {
             b.toggleWizardCurrency.isVisible = false
             b.toggleWizardCycle.isVisible = false
             b.btnWizardSkip.isVisible = true
-            b.btnWizardNext.setText(if (isLast) R.string.wizard_finish else R.string.onboarding_next)
+            b.btnWizardNext.setText(R.string.onboarding_next)
 
             b.btnWizardSkip.setOnClickListener {
                 dialog.dismiss()
@@ -139,6 +162,36 @@ object Dialogs {
             dialog.show()
         }
 
+        fun showPaydayStep() {
+            val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
+            val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
+            dialog.setCancelable(false)
+
+            b.tvWizardStep.text = context.getString(R.string.wizard_step_format, 2, totalSteps)
+            b.tvWizardQuestion.setText(R.string.wizard_q_payday)
+            b.etWizardAmount.isVisible = true
+            b.etWizardAmount.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            b.etWizardAmount.setHint(R.string.wizard_payday_hint)
+            b.etWizardAmount.setText(store.paydayDay.toString())
+            b.toggleWizardCurrency.isVisible = false
+            b.toggleWizardCycle.isVisible = false
+            b.btnWizardSkip.isVisible = true
+            b.btnWizardNext.setText(R.string.onboarding_next)
+
+            b.btnWizardSkip.setOnClickListener {
+                store.paydayDay = 1
+                dialog.dismiss()
+                showBillStep(0)
+            }
+            b.btnWizardNext.setOnClickListener {
+                val day = b.etWizardAmount.text?.toString()?.trim()?.toIntOrNull() ?: 1
+                store.paydayDay = day.coerceIn(1, 31)
+                dialog.dismiss()
+                showBillStep(0)
+            }
+            dialog.show()
+        }
+
         fun showCycleStep() {
             val b = DialogWizardStepBinding.inflate(LayoutInflater.from(context))
             val dialog = makeDialog(context, b.root as ViewGroup, 0.90)
@@ -156,13 +209,14 @@ object Dialogs {
             b.btnWizardNext.setText(R.string.onboarding_next)
 
             b.btnWizardNext.setOnClickListener {
-                store.payCycle = if (b.toggleWizardCycle.checkedButtonId == R.id.btnWizWeekly) {
-                    PayCycle.WEEKLY
-                } else {
-                    PayCycle.MONTHLY
-                }
+                val isWeekly = b.toggleWizardCycle.checkedButtonId == R.id.btnWizWeekly
+                store.payCycle = if (isWeekly) PayCycle.WEEKLY else PayCycle.MONTHLY
                 dialog.dismiss()
-                showBillStep(0)
+                if (isWeekly) {
+                    showBillStep(0)
+                } else {
+                    showPaydayStep()
+                }
             }
             dialog.show()
         }
@@ -231,7 +285,9 @@ object Dialogs {
             )
             store.addExpense(title, amount, cur)
             val snap = store.calculateBudgetSnapshot()
-            if (cur == snap.currency && (snap.isOverspentToday || snap.isOverMonthlyBudget)) {
+            if (cur == snap.currency && snap.isNinetyPercentSpent) {
+                Toast.makeText(context, R.string.home_ninety_percent_warning, Toast.LENGTH_LONG).show()
+            } else if (cur == snap.currency && (snap.isOverspentToday || snap.isOverMonthlyBudget)) {
                 val msg = context.getString(R.string.home_overspent_warning) + "\n" +
                     context.getString(R.string.home_recalc_limit, MoneyFormatter.format(snap.newDailyLimit, snap.currency))
                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
@@ -248,6 +304,7 @@ object Dialogs {
         val store = DataStore(context)
         val b = DialogAddExpenseBinding.inflate(LayoutInflater.from(context))
         val dialog = makeDialog(context, b.root as ViewGroup)
+        b.tvDialogTitle.setText(R.string.income_dialog_title)
         b.etExpenseTitle.setHint(R.string.income_title_hint)
         b.toggleExpCurrency.check(
             currencyIdFor(store.salaryCurrency, R.id.btnExpUsd, R.id.btnExpEur, R.id.btnExpSyp, R.id.btnExpLbp)

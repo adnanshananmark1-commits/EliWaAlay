@@ -63,10 +63,18 @@
     <string name="home_setup_btn">Set up</string>
     <string name="home_over_budget">Over budget this month</string>
     <string name="home_overspent_warning">⚠️ Over today\'s limit! Ease up on spending so you don\'t go broke by month-end 😅</string>
+    <string name="home_ninety_percent_warning">Officially broke &amp; living on prayers</string>
     <string name="home_recalc_limit">New daily limit for rest of month: %1$s / day</string>
     <string name="home_add_income">Add Income</string>
+    <string name="income_dialog_title">Log what you earned today</string>
     <string name="income_title_hint">Income source (e.g. Freelance, Bonus)</string>
     <string name="income_added">Extra income added!</string>
+
+    <!-- Salary Tiers -->
+    <string name="tier_poor_pro_max">Broke Pro Max</string>
+    <string name="tier_begging">Survival Salary</string>
+    <string name="tier_working">Working Class</string>
+    <string name="tier_bourgeois">Bourgeois Class</string>
 
     <!-- Debts (Eli Wa Alay) -->
     <string name="debts_title">Owed &amp; Owing</string>
@@ -121,18 +129,23 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.2.0</string>
+    <string name="version_label">Eli Wa Alay v1.3.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Step-by-step Wizard -->
     <string name="wizard_step_format">Step %1$d of %2$d</string>
     <string name="wizard_q_salary">How much is your salary?</string>
     <string name="wizard_q_cycle">Monthly or weekly?</string>
+    <string name="wizard_q_payday">What day of the month do you get paid?</string>
+    <string name="wizard_payday_hint">Day number (e.g. 5 or 25)</string>
     <string name="wizard_q_rent">House rent?</string>
-    <string name="wizard_q_elec_sub">Private electricity subscription?</string>
+    <string name="wizard_q_water_sub">Water bill?</string>
+    <string name="wizard_q_elec_sub">Electricity subscription bill?</string>
     <string name="wizard_q_elec_state">State electricity?</string>
-    <string name="wizard_q_water_sub">Water subscription?</string>
     <string name="wizard_q_water_state">State water?</string>
+    <string name="wizard_q_add_more">Want to add another fixed expense?</string>
+    <string name="wizard_add_bill_btn">Add Expense</string>
+    <string name="wizard_no_finish_btn">No, start</string>
     <string name="wizard_skip">Skip</string>
     <string name="wizard_finish">Done, start</string>
 

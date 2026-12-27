@@ -63,10 +63,18 @@
     <string name="home_setup_btn">إعداد الآن</string>
     <string name="home_over_budget">تجاوزت الميزانية لهذا الشهر</string>
     <string name="home_overspent_warning">⚠️ صرفت زيادة عن الحد اليومي! لازم تخفّف مصروفك حتى ما تشحد آخر الشهر 😅</string>
+    <string name="home_ninety_percent_warning">رسمياً إنت من الفقراء والمساكين</string>
     <string name="home_recalc_limit">الحد الجديد لباقي الشهر حتى تطلع راس براس: %1$s / يوم</string>
     <string name="home_add_income">دخل إضافي</string>
+    <string name="income_dialog_title">سجل أديش قبضت اليوم</string>
     <string name="income_title_hint">مصدر الدخل (مثل: شغل إضافي، مكافأة)</string>
     <string name="income_added">تمت إضافة الدخل الإضافي!</string>
+
+    <!-- Salary Tiers -->
+    <string name="tier_poor_pro_max">فقير برو ماكس</string>
+    <string name="tier_begging">راتب بدل شحادة</string>
+    <string name="tier_working">طبقة كادحة</string>
+    <string name="tier_bourgeois">طبقة برجوازية</string>
 
     <!-- Debts (Eli Wa Alay) -->
     <string name="debts_title">إلي وعليّ</string>
@@ -121,18 +129,23 @@
     <string name="backup_fail">فشلت العملية</string>
     <string name="privacy_note">كل أرقامك وحساباتك محفوظة محلياً 100% على تلفونك بدون إنترنت أو سيرفرات.</string>
     <string name="btn_replay_setup">إعادة معالج الإعداد الأول</string>
-    <string name="version_label">إلي وعليّ v1.2.0</string>
+    <string name="version_label">إلي وعليّ v1.3.0</string>
     <string name="by_author">by Adnan Shanan</string>
 
     <!-- Step-by-step Wizard -->
     <string name="wizard_step_format">خطوة %1$d من %2$d</string>
     <string name="wizard_q_salary">أدي راتبك؟</string>
     <string name="wizard_q_cycle">بالشهر أو بالأسبوع؟</string>
+    <string name="wizard_q_payday">بأي يوم من الشهر بتقبض؟</string>
+    <string name="wizard_payday_hint">رقم اليوم (مثلاً: 5 أو 25)</string>
     <string name="wizard_q_rent">إيجار بيت؟</string>
-    <string name="wizard_q_elec_sub">اشتراك كهرباء؟</string>
+    <string name="wizard_q_water_sub">فاتورة مياه؟</string>
+    <string name="wizard_q_elec_sub">فاتورة اشتراك كهرباء؟</string>
     <string name="wizard_q_elec_state">اشتراك كهرباء دولة؟</string>
-    <string name="wizard_q_water_sub">اشتراك مياه؟</string>
     <string name="wizard_q_water_state">اشتراك مياه دولة؟</string>
+    <string name="wizard_q_add_more">بدك تضيف خانة مصاريف ثابتة تانية؟</string>
+    <string name="wizard_add_bill_btn">إضافة مصروف</string>
+    <string name="wizard_no_finish_btn">لا، ابدأ</string>
     <string name="wizard_skip">تخطّي</string>
     <string name="wizard_finish">تم، ابدأ</string>
 

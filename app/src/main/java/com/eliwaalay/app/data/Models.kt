@@ -87,7 +87,8 @@ data class BudgetSnapshot(
     val dailyLimit: Double,
     val newDailyLimit: Double,
     val isOverspentToday: Boolean,
-    val isOverMonthlyBudget: Boolean
+    val isOverMonthlyBudget: Boolean,
+    val isNinetyPercentSpent: Boolean
 )
 
 object MoneyFormatter {

@@ -53,6 +53,22 @@ class HomeFragment : Fragment() {
         val cur = snap.currency
 
         b.setupBanner.isVisible = store.salaryAmount <= 0.0
+
+        // Salary class tier badge (for USD / EUR monthly equivalent)
+        if (store.salaryAmount > 0.0 && (cur == com.eliwaalay.app.data.Currency.USD || cur == com.eliwaalay.app.data.Currency.EUR)) {
+            val baseMonthly = if (store.payCycle == com.eliwaalay.app.data.PayCycle.WEEKLY) store.salaryAmount * 4.0 else store.salaryAmount
+            val tierRes = when {
+                baseMonthly < 400.0 -> R.string.tier_poor_pro_max
+                baseMonthly < 500.0 -> R.string.tier_begging
+                baseMonthly < 900.0 -> R.string.tier_working
+                else -> R.string.tier_bourgeois
+            }
+            b.tvSalaryTier.setText(tierRes)
+            b.tvSalaryTier.isVisible = true
+        } else {
+            b.tvSalaryTier.isVisible = false
+        }
+
         b.tvDaysLeft.text = getString(R.string.home_days_left_format, snap.daysLeftInMonth)
         b.tvRemainingAmount.text = MoneyFormatter.format(snap.remainingForMonth, cur)
         b.tvRemainingAmount.setTextColor(
@@ -68,11 +84,15 @@ class HomeFragment : Fragment() {
         b.tvStatBills.text = MoneyFormatter.format(snap.totalFixedBills, cur)
         b.tvStatSpent.text = MoneyFormatter.format(snap.totalMonthExpenses, cur)
 
-        // Show friendly overspending warning + recalculated daily limit
-        if (snap.isOverspentToday || snap.isOverMonthlyBudget) {
+        // Show friendly warning + recalculated daily limit (90% spent takes priority!)
+        if (snap.isNinetyPercentSpent || snap.isOverspentToday || snap.isOverMonthlyBudget) {
             b.warningBanner.isVisible = true
             b.tvWarningText.setText(
-                if (snap.isOverMonthlyBudget) R.string.home_over_budget else R.string.home_overspent_warning
+                when {
+                    snap.isNinetyPercentSpent -> R.string.home_ninety_percent_warning
+                    snap.isOverMonthlyBudget -> R.string.home_over_budget
+                    else -> R.string.home_overspent_warning
+                }
             )
             b.tvRecalcLimit.text = getString(
                 R.string.home_recalc_limit,

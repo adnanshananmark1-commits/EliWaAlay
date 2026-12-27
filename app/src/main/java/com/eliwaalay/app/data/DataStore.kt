@@ -42,6 +42,10 @@ class DataStore(context: Context) {
         get() = PayCycle.fromKey(prefs.getString(KEY_PAY_CYCLE, PayCycle.MONTHLY.key))
         set(value) = prefs.edit().putString(KEY_PAY_CYCLE, value.key).apply()
 
+    var paydayDay: Int
+        get() = prefs.getInt(KEY_PAYDAY_DAY, 1).coerceIn(1, 31)
+        set(value) = prefs.edit().putInt(KEY_PAYDAY_DAY, value.coerceIn(1, 31)).apply()
+
     // --- Theme & Reminders ---
     var themeMode: String
         get() = prefs.getString(KEY_THEME, THEME_SYSTEM) ?: THEME_SYSTEM
@@ -292,10 +296,36 @@ class DataStore(context: Context) {
         val todaySpent = monthExpenses.filter { it.dateKey == today }.sumOf { it.amount }
 
         val cal = Calendar.getInstance()
-        val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
-        val maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        val daysLeftInclusive = (maxDay - dayOfMonth + 1).coerceAtLeast(1)
-        val remainingDaysAfterToday = (maxDay - dayOfMonth).coerceAtLeast(1)
+        val todayDay = cal.get(Calendar.DAY_OF_MONTH)
+        val daysLeftInclusive = if (payCycle == PayCycle.MONTHLY && paydayDay > 1) {
+            val nextPay = (cal.clone() as Calendar).apply {
+                val maxThis = getActualMaximum(Calendar.DAY_OF_MONTH)
+                val targetThis = paydayDay.coerceAtMost(maxThis)
+                if (todayDay < targetThis) {
+                    set(Calendar.DAY_OF_MONTH, targetThis)
+                } else {
+                    add(Calendar.MONTH, 1)
+                    val maxNext = getActualMaximum(Calendar.DAY_OF_MONTH)
+                    set(Calendar.DAY_OF_MONTH, paydayDay.coerceAtMost(maxNext))
+                }
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val todayStart = (cal.clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val diffDays = ((nextPay.timeInMillis - todayStart.timeInMillis) / (24L * 60 * 60 * 1000)).toInt()
+            diffDays.coerceIn(1, 31)
+        } else {
+            val maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+            (maxDay - todayDay + 1).coerceAtLeast(1)
+        }
+        val remainingDaysAfterToday = (daysLeftInclusive - 1).coerceAtLeast(1)
 
         // Fair allowance at start of today (before today's spending)
         val spentBeforeToday = totalSpentMonth - todaySpent
@@ -306,6 +336,11 @@ class DataStore(context: Context) {
         val newDailyLimit = if (remainingNow > 0) remainingNow / remainingDaysAfterToday else 0.0
         val isOverspentToday = monthlyIncome > 0 && todaySpent > dailyLimit + 0.001
         val isOverMonthly = monthlyIncome > 0 && remainingNow < 0
+        val totalCommitted = totalBills + totalSpentMonth
+        val isNinetyPercentSpent = monthlyIncome > 0 &&
+            remainingDaysAfterToday >= 1 &&
+            totalCommitted >= monthlyIncome * 0.90 &&
+            daysLeftInclusive > 1
 
         return BudgetSnapshot(
             currency = currency,
@@ -319,18 +354,20 @@ class DataStore(context: Context) {
             dailyLimit = dailyLimit,
             newDailyLimit = newDailyLimit,
             isOverspentToday = isOverspentToday,
-            isOverMonthlyBudget = isOverMonthly
+            isOverMonthlyBudget = isOverMonthly,
+            isNinetyPercentSpent = isNinetyPercentSpent
         )
     }
 
     // --- JSON Backup Export / Import ---
     fun exportBackupJson(): String {
         return JSONObject().apply {
-            put("version", 2)
+            put("version", 3)
             put("setupCompleted", setupCompleted)
             put("salaryAmount", salaryAmount)
             put("salaryCurrency", salaryCurrency.code)
             put("payCycle", payCycle.key)
+            put("paydayDay", paydayDay)
             put("bills", JSONArray(prefs.getString(KEY_BILLS, "[]")))
             put("expenses", JSONArray(prefs.getString(KEY_EXPENSES, "[]")))
             put("extraIncomes", JSONArray(prefs.getString(KEY_EXTRA_INCOMES, "[]")))
@@ -345,6 +382,7 @@ class DataStore(context: Context) {
             salaryAmount = o.optDouble("salaryAmount", 0.0)
             salaryCurrency = Currency.fromCode(o.optString("salaryCurrency"))
             payCycle = PayCycle.fromKey(o.optString("payCycle"))
+            paydayDay = o.optInt("paydayDay", 1)
             prefs.edit()
                 .putString(KEY_BILLS, o.optJSONArray("bills")?.toString() ?: "[]")
                 .putString(KEY_EXPENSES, o.optJSONArray("expenses")?.toString() ?: "[]")
@@ -369,6 +407,7 @@ class DataStore(context: Context) {
         private const val KEY_SALARY_AMOUNT = "salary_amount"
         private const val KEY_SALARY_CURRENCY = "salary_currency"
         private const val KEY_PAY_CYCLE = "pay_cycle"
+        private const val KEY_PAYDAY_DAY = "payday_day"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"
         private const val KEY_REMINDER_HOUR = "reminder_hour"
