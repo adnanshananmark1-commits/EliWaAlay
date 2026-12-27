@@ -135,9 +135,13 @@
     <string name="backup_fail">Backup failed</string>
     <string name="privacy_note">All your numbers stay 100% private on your phone. No internet or cloud required.</string>
     <string name="btn_replay_setup">Re-run Setup Wizard</string>
-    <string name="version_label">Eli Wa Alay v1.7.0</string>
+    <string name="version_label">Eli Wa Alay v1.8.0</string>
     <string name="by_author">by Adnan Shanan</string>
-    <string name="home_goal_reserve_line">Auto savings reserved: %1$s / day  •  %2$s this cycle</string>
+    <string name="home_goal_reserve_line">Auto saved: %1$s / day</string>
+    <string name="goal_auto_row_title">Saving: %1$s</string>
+    <string name="goal_auto_row_sub">Auto daily reserve</string>
+    <string name="home_show_details">Details &amp; Insights</string>
+    <string name="home_hide_details">Hide details</string>
 
     <!-- Exchange Rates & Unified Wealth -->
     <string name="section_exchange_rates">Manual Exchange Rates</string>

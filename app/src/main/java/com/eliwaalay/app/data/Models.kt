@@ -163,9 +163,21 @@ object MoneyFormatter {
         }
         val sign = if (amount < -0.004) "-" else ""
         return if (currency == Currency.USD || currency == Currency.EUR) {
-            "$sign${currency.symbol}$num"
+            "\u2066$sign${currency.symbol}$num\u2069"
         } else {
-            "$sign$num ${currency.symbol}"
+            "\u2066$sign$num ${currency.symbol}\u2069"
+        }
+    }
+
+    /** Formats as a whole number with zero decimal places (BiDi-safe for Arabic RTL). */
+    fun formatWhole(amount: Double, currency: Currency): String {
+        val rounded = kotlin.math.floor(kotlin.math.abs(amount) + 0.0001).toLong()
+        val num = wholeFmt.format(rounded)
+        val sign = if (amount < -0.5) "-" else ""
+        return if (currency == Currency.USD || currency == Currency.EUR) {
+            "\u2066$sign${currency.symbol}$num\u2069"
+        } else {
+            "\u2066$sign$num ${currency.symbol}\u2069"
         }
     }
 }

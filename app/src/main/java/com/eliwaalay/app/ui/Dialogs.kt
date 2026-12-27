@@ -308,7 +308,7 @@ object Dialogs {
                 Toast.makeText(context, R.string.home_ninety_percent_warning, Toast.LENGTH_LONG).show()
             } else if (cur == snap.currency && (snap.isOverspentToday || snap.isOverMonthlyBudget)) {
                 val msg = context.getString(R.string.home_overspent_warning) + "\n" +
-                    context.getString(R.string.home_recalc_limit, MoneyFormatter.format(snap.newDailyLimit, snap.currency))
+                    context.getString(R.string.home_recalc_limit, MoneyFormatter.formatWhole(snap.newDailyLimit, snap.currency))
                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
             } else {
                 Toast.makeText(context, R.string.expense_added, Toast.LENGTH_SHORT).show()
