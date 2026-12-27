@@ -63,6 +63,14 @@ class DataStore(context: Context) {
         get() = prefs.getString(KEY_RATE_USD_SYP, "13000")?.toDoubleOrNull()?.takeIf { it > 0 } ?: 13000.0
         set(value) = prefs.edit().putString(KEY_RATE_USD_SYP, value.coerceAtLeast(1.0).toString()).apply()
 
+    var autoRatesEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_RATES_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_RATES_ENABLED, value).apply()
+
+    var lastRatesUpdateTs: Long
+        get() = prefs.getLong(KEY_LAST_RATES_UPDATE_TS, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_RATES_UPDATE_TS, value).apply()
+
     fun convertAmount(amount: Double, from: Currency, to: Currency): Double {
         if (from == to) return amount
         val inUsd = when (from) {
@@ -632,6 +640,8 @@ class DataStore(context: Context) {
         private const val KEY_RATE_EUR_USD = "rate_eur_usd"
         private const val KEY_RATE_USD_LBP = "rate_usd_lbp"
         private const val KEY_RATE_USD_SYP = "rate_usd_syp"
+        private const val KEY_AUTO_RATES_ENABLED = "auto_rates_enabled"
+        private const val KEY_LAST_RATES_UPDATE_TS = "last_rates_update_ts"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"
         private const val KEY_REMINDER_HOUR = "reminder_hour"

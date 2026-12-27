@@ -451,6 +451,41 @@ object Dialogs {
         b.etRateUsdLbp.setText(AmountInputHelper.formatValue(store.rateUsdToLbp))
         b.etRateUsdSyp.setText(AmountInputHelper.formatValue(store.rateUsdToSyp))
 
+        b.switchAutoRates.isChecked = store.autoRatesEnabled
+        b.switchAutoRates.setOnCheckedChangeListener { _, checked ->
+            store.autoRatesEnabled = checked
+        }
+
+        fun updateStatusLabel() {
+            val ts = store.lastRatesUpdateTs
+            if (ts > 0L) {
+                val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+                b.tvRatesUpdatedStatus.text = context.getString(R.string.rates_last_updated, fmt.format(java.util.Date(ts)))
+                b.tvRatesUpdatedStatus.isVisible = true
+            } else {
+                b.tvRatesUpdatedStatus.isVisible = false
+            }
+        }
+        updateStatusLabel()
+
+        b.btnFetchRatesOnline.setOnClickListener {
+            b.btnFetchRatesOnline.isEnabled = false
+            b.btnFetchRatesOnline.setText(R.string.rates_fetching)
+            com.eliwaalay.app.data.ExchangeRateFetcher.fetchAndSave(context) { result ->
+                b.btnFetchRatesOnline.isEnabled = true
+                b.btnFetchRatesOnline.setText(R.string.rates_fetch_now)
+                result.onSuccess { fetched ->
+                    b.etRateEurUsd.setText(fetched.eurToUsd.toString())
+                    b.etRateUsdLbp.setText(AmountInputHelper.formatValue(fetched.usdToLbp))
+                    b.etRateUsdSyp.setText(AmountInputHelper.formatValue(fetched.usdToSyp))
+                    updateStatusLabel()
+                    Toast.makeText(context, R.string.rates_fetch_ok, Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(context, R.string.rates_fetch_fail, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         b.btnRatesCancel.setOnClickListener { dialog.dismiss() }
         b.btnRatesSave.setOnClickListener {
             val eurUsd = b.etRateEurUsd.text?.toString()?.trim()?.toDoubleOrNull() ?: store.rateEurToUsd
@@ -463,6 +498,7 @@ object Dialogs {
             store.rateEurToUsd = eurUsd
             store.rateUsdToLbp = usdLbp
             store.rateUsdToSyp = usdSyp
+            store.autoRatesEnabled = b.switchAutoRates.isChecked
             Toast.makeText(context, R.string.rates_saved, Toast.LENGTH_SHORT).show()
             dialog.dismiss()
             onSaved()

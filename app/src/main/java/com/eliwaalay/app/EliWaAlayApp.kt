@@ -12,6 +12,7 @@ class EliWaAlayApp : Application() {
         applyTheme(store.themeMode)
         ExpenseReminderScheduler.createChannel(this)
         ExpenseReminderScheduler.schedule(this)
+        com.eliwaalay.app.data.ExchangeRateFetcher.refreshIfDue(this)
     }
 
     companion object {
